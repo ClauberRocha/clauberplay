@@ -87,3 +87,16 @@ conseguem criar um administrador.
   nao permite que um site envie mensagens sozinho. Envio 100% automatico exige a API
   oficial do WhatsApp Business e um servidor (versao paga/avancada).
 - O texto do lembrete pode ser mudado em MENSAGEM_LEMBRETE no config.js.
+
+
+8) ATUALIZAR OS PRECOS DO SITE AUTOMATICAMENTE (GitHub Pages)
+- No painel: Planos e valores > "Atualizar o site automaticamente (GitHub Pages)".
+- Preencha uma vez: usuario do GitHub, nome do repositorio, branch (main) e um TOKEN.
+- Como criar o token: GitHub > Settings > Developer settings > Personal access tokens >
+  Fine-grained tokens > Generate new token. Escolha "Only select repositories" (somente o
+  repositorio do site) e, em Permissions > Repository permissions, "Contents: Read and write".
+- Depois disso, ao clicar em Salvar, o painel envia o planos.json ao repositorio e o site
+  muda sozinho em 1 a 2 minutos (o GitHub Pages precisa republicar).
+- O token fica guardado so neste navegador. Nunca envie o painel.html preenchido nem o token
+  a ninguem. Se desconfiar de vazamento, apague o token no GitHub e gere outro.
+- Cada comprador usa o PROPRIO repositorio e o PROPRIO token.

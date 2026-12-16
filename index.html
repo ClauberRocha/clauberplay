@@ -353,7 +353,7 @@ document.querySelectorAll("[data-wa]").forEach(a=>a.href=link(a.dataset.wa));
 /* carrega os valores atuais; se não houver planos.json, usa os padrão */
 let montado=false;
 const tmr=setTimeout(()=>{if(!montado){montado=true;montar()}},1500);
-fetch("planos.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+fetch("planos.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
   if(montado)return;montado=true;clearTimeout(tmr);aplica(j);montar();
 });
 

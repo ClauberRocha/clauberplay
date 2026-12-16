@@ -128,8 +128,18 @@ Para trazer os cadastros do site: Netlify → Forms → cadastro → <i>Export C
 
 <dialog id="dPlanos"><form method="dialog" id="fPlanos" novalidate>
   <h2>Planos e valores</h2>
-  <p class="gp">Altere o valor e a duração de cada plano. O painel passa a usar esses valores nas renovações. Para mudar também os preços do <b>site</b>, salve e clique em “Baixar planos.json”.</p>
+  <p class="gp">Altere o valor e a duração de cada plano. O painel passa a usar esses valores nas renovações. Com a publicação automática configurada abaixo, o <b>site</b> também é atualizado ao clicar em Salvar.</p>
   <div id="plRows"></div>
+  <details id="pubBox" style="margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+    <summary style="cursor:pointer;font-weight:600">🌐 Atualizar o site automaticamente (GitHub Pages)</summary>
+    <p class="gp" style="margin:8px 0 0">Preencha uma vez. Depois, cada vez que você salvar os planos, o painel envia o <code>planos.json</code> direto ao seu repositório e o site muda sozinho em cerca de 1 a 2 minutos.</p>
+    <div class="row2"><div><label>Usuário do GitHub</label><input id="pbUser" autocomplete="off" placeholder="seu-usuario"></div>
+    <div><label>Repositório</label><input id="pbRepo" autocomplete="off" placeholder="nome-do-repositorio"></div></div>
+    <div class="row2"><div><label>Branch</label><input id="pbBranch" autocomplete="off" placeholder="main"></div>
+    <div><label>Token de acesso (GitHub)</label><input id="pbToken" type="password" autocomplete="new-password" placeholder="github_pat_..."></div></div>
+    <p class="gp" style="margin:8px 0 0;font-size:12.5px">Crie em GitHub → Settings → Developer settings → Fine-grained tokens: só para este repositório, permissão <b>Contents: Read and write</b>. O token fica guardado apenas neste navegador; não compartilhe o painel nem o token.</p>
+    <button class="btn sm" type="button" id="pbLimpar" style="margin-top:8px">Remover configuração</button>
+  </details>
   <div class="gerr" id="plErr" role="alert"></div>
   <div class="dact" style="flex-wrap:wrap"><button class="btn" type="button" id="plJson">Salvar e baixar planos.json</button><button class="btn" type="button" id="plCancel">Cancelar</button><button class="btn red" type="submit">Salvar</button></div>
 </form></dialog>
@@ -362,7 +372,7 @@ function abrePlanos(){
     <div class="row2"><div><label>Duração (dias)</label><input type="number" min="1" max="3650" step="1" data-i="${i}" data-f="dias" value="${p.dias}"></div>
     <div><label>Valor (R$)</label><input type="number" min="0" step="0.01" data-i="${i}" data-f="valor" value="${p.valor}"></div></div>
     <label>Selo no site (opcional)</label><input data-i="${i}" data-f="destaque" maxlength="24" value="${esc(p.destaque)}" placeholder="ex.: MAIS VENDIDO"></div>`).join("");
-  $("plErr").style.color="";$("plErr").textContent="";$("dPlanos").showModal();
+  $("plErr").style.color="";$("plErr").textContent="";carregaPubCampos();$("dPlanos").showModal();
 }
 function lePlanos(){
   const arr=[],vistos=[];$("plErr").style.color="";
@@ -395,16 +405,66 @@ function salvaPlanos(arr){
   }catch(e){$("plErr").textContent="Não foi possível salvar neste navegador.";return false}
   carregaPlanos();montaSelPlano();render();return true;
 }
+/* ----- publicação automática do planos.json no GitHub (atualiza o site sozinho) ----- */
+const PUBKEY="clauberplay_publicar_v1";
+let PUB={};try{PUB=JSON.parse(localStorage.getItem(PUBKEY)||"{}")||{}}catch(e){PUB={}}
+const pubPronto=()=>!!(PUB.user&&PUB.repo&&PUB.token);
+const jsonPlanos=o=>({atualizado:new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}),
+  planos:o.map(p=>({nome:p.nome,dias:p.dias,preco:p.valor,destaque:p.destaque}))});
+function carregaPubCampos(){
+  $("pbUser").value=PUB.user||"";$("pbRepo").value=PUB.repo||"";$("pbBranch").value=PUB.branch||"";$("pbToken").value=PUB.token||"";
+  $("pubBox").open=!pubPronto();
+}
+/* lê e valida os campos; devolve false se estiver preenchido pela metade */
+function lePub(){
+  const u=$("pbUser").value.trim(),r=$("pbRepo").value.trim(),b=$("pbBranch").value.trim()||"main",t=$("pbToken").value.trim();
+  if(!u&&!r&&!t)return true;                      // não configurado: só salva no painel
+  if(!(u&&r&&t)){$("plErr").textContent="Publicação no site: preencha usuário, repositório e token (ou deixe os três em branco).";$("pubBox").open=true;return false}
+  if(!/^[\w.-]+$/.test(u)||!/^[\w.-]+$/.test(r)||!/^[\w./-]+$/.test(b)){$("plErr").textContent="Publicação no site: usuário, repositório ou branch com caracteres inválidos.";$("pubBox").open=true;return false}
+  PUB={user:u,repo:r,branch:b,token:t};
+  try{localStorage.setItem(PUBKEY,JSON.stringify(PUB))}catch(e){}
+  return true;
+}
+const b64=s=>{const by=new TextEncoder().encode(s);let bin="";by.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin)};
+async function publicaSite(o){
+  const base=`https://api.github.com/repos/${encodeURIComponent(PUB.user)}/${encodeURIComponent(PUB.repo)}/contents/planos.json`;
+  const H={Authorization:`Bearer ${PUB.token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  const br=PUB.branch||"main",body=JSON.stringify(jsonPlanos(o),null,2);
+  for(let tent=0;tent<2;tent++){
+    const g=await fetch(`${base}?ref=${encodeURIComponent(br)}`,{headers:H,cache:"no-store"});
+    if(g.status===401)throw new Error("Token inválido ou expirado. Gere um novo e cole em “Atualizar o site automaticamente”.");
+    let sha;
+    if(g.ok){sha=(await g.json()).sha}
+    else if(g.status!==404)throw new Error(`GitHub respondeu ${g.status} ao ler o planos.json.`);
+    const p=await fetch(base,{method:"PUT",headers:{...H,"Content-Type":"application/json"},
+      body:JSON.stringify({message:"Atualiza planos e valores (painel)",content:b64(body),branch:br,...(sha?{sha}:{})})});
+    if(p.ok)return true;
+    if((p.status===409||p.status===422)&&tent===0)continue; // alguém mudou o arquivo no meio: tenta de novo
+    if(p.status===401)throw new Error("Token inválido ou expirado.");
+    if(p.status===403||p.status===404)throw new Error("Sem permissão ou repositório/branch não encontrado. Confira usuário, repositório, branch e se o token tem “Contents: Read and write”.");
+    throw new Error(`GitHub respondeu ${p.status} ao gravar o planos.json.`);
+  }
+}
+$("pbLimpar").onclick=()=>{PUB={};try{localStorage.removeItem(PUBKEY)}catch(e){}carregaPubCampos();$("plErr").style.color="var(--ok)";$("plErr").textContent="Configuração de publicação removida deste navegador."};
+
 $("bPlanos").onclick=abrePlanos;
 $("plCancel").onclick=()=>$("dPlanos").close();
-$("fPlanos").addEventListener("submit",e=>{
-  e.preventDefault();const o=lePlanos();if(!o||!salvaPlanos(o))return;
-  $("dPlanos").close();aviso("Valores salvos no painel. Para mudar no site, abra “Planos e valores” e clique em “Baixar planos.json”.");
+$("fPlanos").addEventListener("submit",async e=>{
+  e.preventDefault();$("plErr").textContent="";
+  const o=lePlanos();if(!o||!lePub()||!salvaPlanos(o))return;
+  if(!pubPronto()){$("dPlanos").close();aviso("Valores salvos no painel. Para o site mudar sozinho, configure “Atualizar o site automaticamente” em Planos e valores.");return}
+  const btn=e.submitter||document.querySelector("#fPlanos .btn.red");btn.disabled=true;
+  $("plErr").style.color="var(--mut)";$("plErr").textContent="Salvo no painel. Publicando no site…";
+  try{
+    await publicaSite(o);
+    $("dPlanos").close();aviso("Valores salvos e enviados ao site. Ele atualiza sozinho em cerca de 1 a 2 minutos (atualize a página do site).");
+  }catch(er){
+    $("plErr").style.color="var(--bad)";$("plErr").textContent=`Salvo no painel, mas NÃO foi enviado ao site. ${er.message||"Falha de conexão com o GitHub."}`;
+  }finally{btn.disabled=false}
 });
 $("plJson").onclick=()=>{
   const o=lePlanos();if(!o||!salvaPlanos(o))return;
-  const j={atualizado:new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}),
-    planos:o.map(p=>({nome:p.nome,dias:p.dias,preco:p.valor,destaque:p.destaque}))};
+  const j=jsonPlanos(o);
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:"application/json"}));
   a.download="planos.json";document.body.appendChild(a);a.click();a.remove();
