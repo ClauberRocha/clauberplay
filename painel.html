@@ -275,6 +275,15 @@ let servs=[];try{servs=JSON.parse(localStorage.getItem(SVKEY)||"[]")}catch(e){se
 const salvaServs=()=>{try{localStorage.setItem(SVKEY,JSON.stringify(servs))}catch(e){aviso("Não foi possível salvar os servidores neste navegador.",true)}};
 const nomeServ=id=>(servs.find(s=>s.id===id)||{}).nome||"";
 const dig=s=>String(s||"").replace(/\D/g,"");
+/* formata telefone: (98) 99999-9999 (celular) ou (98) 9999-9999 (fixo); aceita número com 55 na frente */
+function fone(v){
+  let d=dig(v);if(!d)return "";
+  if(d.length>11&&d.startsWith("55"))d=d.slice(2);
+  d=d.slice(0,11);
+  if(d.length<=2)return d;
+  const k=d.length>10?7:6;
+  return `(${d.slice(0,2)}) ${d.slice(2,k)}${d.length>k?"-"+d.slice(k):""}`;
+}
 function aviso(t,erro){const m=$("msg");m.textContent=t;m.style.color=erro?"var(--bad)":"var(--ok)";clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.textContent="",7000)}
 
 function situacao(c){
@@ -321,7 +330,7 @@ function render(){
     const s=situacao(c);
     return `<tr>
     <td class="nm">${esc(c.nome)}<small>${esc(c.email)}${c.user?` · usuário: ${esc(c.user)}`:""}</small></td>
-    <td data-l="WhatsApp">${esc(c.zap)||"—"}</td>
+    <td data-l="WhatsApp">${esc(fone(c.zap))||"—"}</td>
     <td data-l="Plano">${esc(c.plano)||"—"}${nomeServ(c.serv)?`<small>Servidor: ${esc(nomeServ(c.serv))}</small>`:""}</td>
     <td data-l="Vencimento">${fmt(c.venc)}<small><span class="badge b-${s.k}">${s.txt}</span></small></td>
     <td data-l="Pagamento"><span class="badge ${pago(c)?"b-ok":"b-vencido"}">${pago(c)?"Pago":"Pendente"}</span></td>
@@ -416,7 +425,7 @@ $("cPlano").addEventListener("change",recalcVenc);
 $("cInicio").addEventListener("change",recalcVenc);
 function abreCli(c){
   editId=c?c.id:null;$("dCliT").textContent=c?"Editar cliente":"Novo cliente";
-  $("cNome").value=c?.nome||"";$("cZap").value=c?.zap||"";$("cMail").value=c?.email||"";
+  $("cNome").value=c?.nome||"";$("cZap").value=fone(c?.zap);$("cMail").value=c?.email||"";
   $("cPlano").innerHTML=opts(c?.plano||"");$("cServ").innerHTML=selServ(c?.serv||"");
   $("cInicio").value=c?(c.inicio||""):hoje();$("cVenc").value=c?.venc||"";
   $("cUser").value=c?.user||"";$("cObs").value=c?.obs||"";
@@ -425,16 +434,13 @@ function abreCli(c){
 }
 $("bNovo").onclick=()=>abreCli(null);
 $("cCancel").onclick=()=>$("dCli").close();
-$("cZap").addEventListener("input",e=>{
-  const d=dig(e.target.value).slice(0,11);let s=d;
-  if(d.length>2){const k=d.length>10?7:6;s=`(${d.slice(0,2)}) ${d.slice(2,k)}${d.length>k?"-"+d.slice(k):""}`}
-  e.target.value=s;
-});
+$("cZap").addEventListener("input",e=>{e.target.value=fone(e.target.value)});
+$("cZap").setAttribute("maxlength","16");
 $("fCli").addEventListener("submit",e=>{
   e.preventDefault();
   const nome=$("cNome").value.trim();
   if(!nome){$("cNome").focus();return}
-  const o={nome,zap:$("cZap").value.trim(),email:$("cMail").value.trim(),plano:$("cPlano").value,serv:$("cServ").value,inicio:$("cInicio").value,venc:$("cVenc").value,user:$("cUser").value.trim(),obs:$("cObs").value.trim()};
+  const o={nome,zap:fone($("cZap").value),email:$("cMail").value.trim(),plano:$("cPlano").value,serv:$("cServ").value,inicio:$("cInicio").value,venc:$("cVenc").value,user:$("cUser").value.trim(),obs:$("cObs").value.trim()};
   if(editId){Object.assign(dados.find(x=>x.id===editId),o)}
   else dados.push({id:uid(),criado:hoje(),pags:[],...o});
   salvar();$("dCli").close();render();aviso(editId?"Cliente atualizado.":"Cliente cadastrado.");
@@ -528,7 +534,7 @@ $("fImp").addEventListener("change",async e=>{
   let add=0,upd=0;
   rows.slice(1).forEach(r=>{
     const g=k=>idx[k]>=0?(r[idx[k]]||"").trim():"";
-    const nome=g("nome"),zap=g("zap");
+    const nome=g("nome"),zap=fone(g("zap"));
     if(!nome&&!zap)return;
     const venc=/^\d{4}-\d{2}-\d{2}$/.test(g("venc"))?g("venc"):(/^\d{2}\/\d{2}\/\d{4}$/.test(g("venc"))?g("venc").split("/").reverse().join("-"):"");
     const criado=(g("criado").match(/^\d{4}-\d{2}-\d{2}/)||[hoje()])[0];
