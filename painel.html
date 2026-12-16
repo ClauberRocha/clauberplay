@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel de Clientes – Clauber Play</title>
+<style>
+:root{--bg:#f4f1ec;--ink:#0f1b33;--mut:#5a6680;--card:#fff;--line:#d9d4ca;--red:#e8352b;--ok:#1f9d55;--warn:#c27a00;--bad:#d12f26;--panel:#0f1b33;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1322;--ink:#eef1fb;--mut:#a7b0c7;--card:#172038;--line:#2a3554;--ok:#3ddc84;--warn:#ffb020;--bad:#ff6b61;--panel:#060a14;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}*{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px clamp(14px,3vw,28px) 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+h1{font-size:clamp(22px,4vw,30px)}h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:none}
+[hidden]{display:none!important}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:0 11px;font-size:13px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.cards{grid-template-columns:repeat(6,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
+.kpi b{display:block;font-size:24px;line-height:1.2}.kpi span{font-size:12px;color:var(--mut)}
+.kpi.on{outline:2px solid var(--red)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:42px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:70px}
+.filters input{flex:1 1 220px;width:auto}.filters select{flex:0 1 200px;width:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--panel);color:#fff;font-size:12px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mut);font-size:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1.5px solid currentColor;white-space:nowrap}
+.b-ok{color:var(--ok)}.b-breve{color:var(--warn)}.b-vencido{color:var(--bad)}.b-sem{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.empty{padding:36px 16px;text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.note{font-size:12.5px;color:var(--mut);margin-top:16px;line-height:1.6}
+#msg{min-height:20px;margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--ok)}
+dialog{border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto}
+dialog::backdrop{background:#060a14aa}
+dialog h2{font-size:20px;margin-bottom:10px}
+dialog label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:11px 0 4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dact{display:flex;gap:8px;margin-top:18px;justify-content:flex-end}
+.pv{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px}
+.gate{min-height:100dvh;display:grid;place-items:center;padding:16px}
+.gcard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,5vw,30px)}
+.gcard h1{margin:8px 0 6px}
+.gcard label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+.gp{color:var(--mut);font-size:14px}
+.gcard.off label,.gcard.off input,.gcard.off .btn,.gcard.off .link,.gcard.off .gerr{display:none}
+.gerr{color:var(--bad);font-size:13.5px;font-weight:600;min-height:20px;margin:8px 0}
+.back{font-size:13px;color:var(--mut);text-decoration:none}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+@media(max-width:759.98px){
+  thead{display:none}
+  table,tbody,tr,td{display:block}
+  table{background:transparent;border:0}
+  tr{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 0}
+  td{display:flex;justify-content:space-between;gap:12px;align-items:center;border:0;padding:7px 14px;text-align:right}
+  td::before{content:attr(data-l);font-size:12px;color:var(--mut);font-weight:600;text-align:left;flex:none}
+  td.nm{display:block;text-align:left;font-weight:700;font-size:16px}td.nm::before{display:none}
+  td.ac{display:block}td.ac::before{display:none}
+}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+  <form id="gForm" class="gcard" novalidate>
+    <a class="back" href="index.html">← Voltar ao site</a>
+    <h1 id="gT">Área Restrita</h1>
+    <p class="gp" id="gP"></p>
+    <label for="gUser">Usuário</label><input id="gUser" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <div id="gMailW" hidden><label for="gMail">E-mail de recuperação</label><input id="gMail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com"></div>
+    <label for="gPass">Senha</label><input id="gPass" type="password" autocomplete="current-password">
+    <div id="gConfW" hidden><label for="gConf">Confirmar senha</label><input id="gConf" type="password" autocomplete="new-password"></div>
+    <div class="gerr" id="gErr" role="alert"></div>
+    <button class="btn red" id="gGo" type="submit" style="width:100%">Entrar</button>
+    <button class="link" id="gForgot" type="button">Esqueci a senha</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<div class="wrap">
+<header>
+  <h1>Painel de Clientes <small>Clauber Play · cadastro, vencimento e pagamento</small></h1>
+  <div class="tools">
+    <button class="btn red" id="bNovo" type="button">+ Novo cliente</button>
+    <button class="btn" id="bImp" type="button">Importar CSV</button>
+    <button class="btn" id="bExp" type="button">Exportar CSV</button>
+    <button class="btn" id="bPlanos" type="button">Planos e valores</button>
+    <button class="btn" id="bSenha" type="button">Alterar senha</button>
+    <button class="btn" id="bSair" type="button">Sair</button>
+    <input type="file" id="fImp" accept=".csv,text/csv" hidden>
+  </div>
+</header>
+<div id="msg" role="status"></div>
+<div class="cards" id="cards"></div>
+<div class="filters">
+  <input id="q" type="search" placeholder="Buscar por nome, WhatsApp, e-mail ou usuário IPTV">
+  <select id="fSt" aria-label="Filtrar por situação">
+    <option value="">Todas as situações</option>
+    <option value="ok">Em dia</option>
+    <option value="breve">Vence em até 7 dias</option>
+    <option value="vencido">Vencidos</option>
+    <option value="sem">Sem plano / pendentes</option>
+  </select>
+</div>
+<table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Plano</th><th>Vencimento</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="empty" id="vazio" hidden></div>
+<p class="note">🔒 <b>Uso exclusivo do administrador.</b> Este arquivo não deve ser publicado no site: mantenha-o só no seu computador. Os clientes e o financeiro ficam <b>somente neste navegador e neste computador</b> (não vão para a internet). Acesse sempre pelo mesmo endereço e faça <b>Exportar CSV</b> com frequência como backup.
+Para trazer os cadastros do site: Netlify → Forms → cadastro → <i>Export CSV</i> → botão <b>Importar CSV</b> aqui.
+<a href="index.html" style="color:inherit">← Voltar ao site</a></p>
+</div>
+</div>
+
+<dialog id="dPlanos"><form method="dialog" id="fPlanos" novalidate>
+  <h2>Planos e valores</h2>
+  <p class="gp">Altere o valor e a duração de cada plano. O painel passa a usar esses valores nas renovações. Para mudar também os preços do <b>site</b>, salve e clique em “Baixar planos.json”.</p>
+  <div id="plRows"></div>
+  <div class="gerr" id="plErr" role="alert"></div>
+  <div class="dact" style="flex-wrap:wrap"><button class="btn" type="button" id="plJson">Salvar e baixar planos.json</button><button class="btn" type="button" id="plCancel">Cancelar</button><button class="btn red" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dSenha"><form method="dialog" id="fSenha" novalidate>
+  <h2>Alterar senha</h2>
+  <label>Senha atual</label><input id="sAtual" type="password" autocomplete="current-password">
+  <label>Nova senha (mínimo 8 caracteres)</label><input id="sNova" type="password" autocomplete="new-password">
+  <label>Confirmar nova senha</label><input id="sConf" type="password" autocomplete="new-password">
+  <div class="gerr" id="sErr" role="alert"></div>
+  <div class="dact"><button class="btn" type="button" id="sCancel">Cancelar</button><button class="btn red" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dCode"><div>
+  <h2>Seu código de recuperação</h2>
+  <p class="gp">Anote este código em um lugar seguro. Ele é mostrado <b>uma única vez</b> e, junto com o seu e-mail, é a única forma de redefinir a senha sem perder os clientes.</p>
+  <div id="codTxt" style="font:700 22px/1.3 ui-monospace,Consolas,monospace;letter-spacing:1px;text-align:center;background:var(--bg);border-radius:10px;padding:16px 8px;margin:14px 0;user-select:all"></div>
+  <button class="btn sm" type="button" id="codCopy" style="width:100%">Copiar código</button>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px"><input type="checkbox" id="codOk" style="width:20px;min-height:20px;margin-top:2px"><span>Já anotei o código em um lugar seguro.</span></label>
+  <div class="dact"><button class="btn red" type="button" id="codGo" disabled>Continuar</button></div>
+</div></dialog>
+
+<dialog id="dMail"><form method="dialog" id="fMail" novalidate>
+  <h2>Cadastre seu e-mail de recuperação</h2>
+  <p class="gp">Seu acesso foi criado antes deste recurso. Informe um e-mail para gerar o seu código de recuperação de senha.</p>
+  <label>E-mail</label><input id="mMail" type="email" autocomplete="email" inputmode="email">
+  <div class="gerr" id="mErr" role="alert"></div>
+  <div class="dact"><button class="btn red" type="submit">Gerar código</button></div>
+</form></dialog>
+
+<dialog id="dRecup"><form method="dialog" id="fRecup" novalidate>
+  <h2>Recuperar senha</h2>
+  <p class="gp">Informe o e-mail cadastrado e o código de recuperação que foi mostrado na criação do acesso. Seus clientes são mantidos.</p>
+  <label>E-mail cadastrado</label><input id="rcMail" type="email" autocomplete="email" inputmode="email">
+  <label>Código de recuperação</label><input id="rcCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+  <label>Nova senha (mínimo 8 caracteres)</label><input id="rcNova" type="password" autocomplete="new-password">
+  <label>Confirmar nova senha</label><input id="rcConf" type="password" autocomplete="new-password">
+  <div class="gerr" id="rcErr" role="alert"></div>
+  <div class="dact"><button class="btn" type="button" id="rcCancel">Cancelar</button><button class="btn red" type="submit">Redefinir senha</button></div>
+  <button class="link" type="button" id="rcWipe">Não tenho o código (apagar tudo e recomeçar)</button>
+</form></dialog>
+
+<dialog id="dReset"><form method="dialog" id="fReset" novalidate>
+  <h2>Apagar acesso e clientes</h2>
+  <p class="gp">Sem o código de recuperação, a única saída é <b>apagar o administrador e todos os clientes salvos neste navegador</b>. Se tiver um CSV exportado, você poderá importá-lo depois.</p>
+  <label>Digite APAGAR para confirmar</label><input id="rTxt" autocomplete="off">
+  <div class="dact"><button class="btn" type="button" id="rCancel">Cancelar</button><button class="btn red" type="submit">Apagar tudo</button></div>
+</form></dialog>
+
+<dialog id="dCli"><form method="dialog" id="fCli" novalidate>
+  <h2 id="dCliT">Novo cliente</h2>
+  <label>Nome</label><input id="cNome" required>
+  <div class="row2"><div><label>WhatsApp</label><input id="cZap" inputmode="tel" placeholder="(98) 99999-9999"></div>
+  <div><label>E-mail</label><input id="cMail" type="email"></div></div>
+  <div class="row2"><div><label>Plano</label><select id="cPlano"></select></div>
+  <div><label>Vencimento</label><input id="cVenc" type="date"></div></div>
+  <label>Usuário IPTV (login criado no painel)</label><input id="cUser">
+  <label>Observações</label><textarea id="cObs"></textarea>
+  <div class="dact"><button class="btn" type="button" id="cCancel">Cancelar</button><button class="btn red" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dPay"><form method="dialog" id="fPay">
+  <h2>Registrar pagamento</h2><div id="pNome" style="color:var(--mut);font-size:14px"></div>
+  <div class="row2"><div><label>Plano</label><select id="pPlano"></select></div>
+  <div><label>Valor pago (R$)</label><input id="pValor" type="number" step="0.01" min="0"></div></div>
+  <label>Data do pagamento</label><input id="pData" type="date">
+  <div class="pv" id="pPv"></div>
+  <div class="dact"><button class="btn" type="button" id="pCancel">Cancelar</button><button class="btn ok" type="submit">Confirmar pagamento</button></div>
+</form></dialog>
+
+<script>
+const KEY="clauberplay_clientes_v1";
+/* planos: valores padrão + o que você salvar em "Planos e valores" */
+const PKEY="clauberplay_planos_v1";
+const PLANOS_PAD=[{nome:"Basic",dias:30,valor:35,destaque:""},{nome:"Medium",dias:90,valor:90,destaque:""},{nome:"Platinum",dias:180,valor:200,destaque:"MENOR CUSTO"}];
+let PLAN_LIST=[],PLANOS={};
+function limpaNome(s){return String(s||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,20)}
+function carregaPlanos(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(PKEY)||"null")}catch(e){}
+  PLAN_LIST=PLANOS_PAD.map((b,i)=>{
+    let x={};
+    if(Array.isArray(s))x=s[i]||{};
+    else if(s&&typeof s==="object")x=s[b.nome]||{}; // formato antigo (por nome)
+    const d=parseInt(x.dias,10),v=parseFloat(x.valor);
+    return{nome:limpaNome(x.nome)||b.nome,dias:d>=1&&d<=3650?d:b.dias,valor:isFinite(v)&&v>=0?v:b.valor,destaque:typeof x.destaque==="string"?x.destaque:b.destaque};
+  });
+  PLANOS={};
+  PLAN_LIST.forEach(p=>{PLANOS[p.nome]={dias:p.dias,valor:p.valor,destaque:p.destaque}});
+  PLANOS["Teste grátis"]={dias:1,valor:0,destaque:""};
+}
+carregaPlanos();
+const MSG_PIX="Posso te passar os dados do Pix para renovar?";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+/* ----- datas (texto AAAA-MM-DD, horário local) ----- */
+const pad=n=>String(n).padStart(2,"0");
+const toS=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromS=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c,12)};
+const hoje=()=>toS(new Date());
+const addDias=(s,n)=>{const d=fromS(s);d.setDate(d.getDate()+n);return toS(d)};
+const diff=(a,b)=>Math.round((fromS(a)-fromS(b))/864e5); // a - b em dias
+const fmt=s=>s?s.split("-").reverse().join("/"):"—";
+
+/* ----- dados ----- */
+let dados=[];
+try{dados=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){dados=[]}
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(dados))}catch(e){aviso("Não foi possível salvar neste navegador. Exporte o CSV agora.",true)}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dig=s=>String(s||"").replace(/\D/g,"");
+function aviso(t,erro){const m=$("msg");m.textContent=t;m.style.color=erro?"var(--bad)":"var(--ok)";clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.textContent="",7000)}
+
+function situacao(c){
+  if(!c.venc)return{k:"sem",txt:"Sem plano",d:null};
+  const d=diff(c.venc,hoje());
+  if(d<0)return{k:"vencido",txt:`Vencido há ${-d} dia${d===-1?"":"s"}`,d};
+  if(d===0)return{k:"breve",txt:"Vence hoje",d};
+  if(d<=7)return{k:"breve",txt:`Vence em ${d} dia${d===1?"":"s"}`,d};
+  return{k:"ok",txt:"Em dia",d};
+}
+const pago=c=>situacao(c).k==="ok"||situacao(c).k==="breve";
+
+/* ----- tela ----- */
+let filtroKpi="";
+function lista(){
+  const q=$("q").value.trim().toLowerCase(),f=$("fSt").value||filtroKpi;
+  return dados.filter(c=>{
+    if(q&&![c.nome,c.zap,c.email,c.user].some(x=>String(x||"").toLowerCase().includes(q))&&!dig(c.zap).includes(dig(q)||"@@"))return false;
+    return !f||situacao(c).k===f;
+  }).sort((a,b)=>{
+    const ra={vencido:0,breve:1,sem:2,ok:3};
+    const sa=situacao(a),sb=situacao(b);
+    return ra[sa.k]-ra[sb.k]||(a.venc||"").localeCompare(b.venc||"")||a.nome.localeCompare(b.nome);
+  });
+}
+function render(){
+  const cnt={ok:0,breve:0,vencido:0,sem:0};dados.forEach(c=>cnt[situacao(c).k]++);
+  const mes=hoje().slice(0,7);
+  let rec=0;dados.forEach(c=>(c.pags||[]).forEach(p=>{if(p.data.slice(0,7)===mes)rec+=Number(p.valor)||0}));
+  const K=[["",dados.length,"Total de clientes"],["ok",cnt.ok,"Em dia"],["breve",cnt.breve,"Vencem em 7 dias"],["vencido",cnt.vencido,"Vencidos"],["sem",cnt.sem,"Sem plano / pendentes"]];
+  $("cards").innerHTML=K.map(([k,n,t])=>`<button type="button" class="kpi${filtroKpi===k&&k!==""&&!$("fSt").value?" on":""}" data-k="${k}"><b>${n}</b><span>${t}</span></button>`).join("")+
+    `<div class="kpi" style="cursor:default"><b>${brl(rec)}</b><span>Recebido neste mês</span></div>`;
+  const L=lista(),tb=$("tb");
+  tb.innerHTML=L.map(c=>{
+    const s=situacao(c);
+    return `<tr>
+    <td class="nm">${esc(c.nome)}<small>${esc(c.email)}${c.user?` · usuário: ${esc(c.user)}`:""}</small></td>
+    <td data-l="WhatsApp">${esc(c.zap)||"—"}</td>
+    <td data-l="Plano">${esc(c.plano)||"—"}</td>
+    <td data-l="Vencimento">${fmt(c.venc)}<small><span class="badge b-${s.k}">${s.txt}</span></small></td>
+    <td data-l="Pagamento"><span class="badge ${pago(c)?"b-ok":"b-vencido"}">${pago(c)?"Pago":"Pendente"}</span></td>
+    <td class="ac"><div class="acts">
+      <button class="btn ok sm" data-a="pay" data-id="${c.id}" type="button">Pagamento</button>
+      <button class="btn sm" data-a="wa" data-id="${c.id}" type="button">Cobrar</button>
+      <button class="btn sm" data-a="ed" data-id="${c.id}" type="button">Editar</button>
+      <button class="btn sm" data-a="del" data-id="${c.id}" type="button" aria-label="Excluir">✕</button>
+    </div></td></tr>`}).join("");
+  const v=$("vazio");
+  v.hidden=L.length>0;
+  v.textContent=dados.length?"Nenhum cliente encontrado com esse filtro.":"Nenhum cliente ainda. Clique em “+ Novo cliente” ou em “Importar CSV” para trazer os cadastros do site.";
+  $("tb").closest("table").hidden=L.length===0;
+}
+$("cards").addEventListener("click",e=>{const b=e.target.closest(".kpi[data-k]");if(!b)return;$("fSt").value="";filtroKpi=filtroKpi===b.dataset.k?"":b.dataset.k;render()});
+$("q").addEventListener("input",render);
+$("fSt").addEventListener("change",()=>{filtroKpi="";render()});
+
+/* ----- selects de plano ----- */
+const opts=v=>`<option value="">— sem plano —</option>`+Object.keys(PLANOS).map(p=>`<option${p===v?" selected":""}>${p}</option>`).join("");
+const montaSelPlano=()=>{$("pPlano").innerHTML=Object.keys(PLANOS).filter(p=>p!=="Teste grátis").map(p=>`<option>${p}</option>`).join("")};
+montaSelPlano();
+
+/* ----- Planos e valores (editar preços) ----- */
+function abrePlanos(){
+  $("plRows").innerHTML=PLAN_LIST.map((p,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px">
+    <label style="margin-top:0">Nome do plano ${i+1}</label><input data-i="${i}" data-f="nome" maxlength="20" value="${esc(p.nome)}">
+    <div class="row2"><div><label>Duração (dias)</label><input type="number" min="1" max="3650" step="1" data-i="${i}" data-f="dias" value="${p.dias}"></div>
+    <div><label>Valor (R$)</label><input type="number" min="0" step="0.01" data-i="${i}" data-f="valor" value="${p.valor}"></div></div>
+    <label>Selo no site (opcional)</label><input data-i="${i}" data-f="destaque" maxlength="24" value="${esc(p.destaque)}" placeholder="ex.: MAIS VENDIDO"></div>`).join("");
+  $("plErr").style.color="";$("plErr").textContent="";$("dPlanos").showModal();
+}
+function lePlanos(){
+  const arr=[],vistos=[];$("plErr").style.color="";
+  for(let i=0;i<PLAN_LIST.length;i++){
+    const g=f=>document.querySelector(`#plRows input[data-i="${i}"][data-f="${f}"]`).value.trim();
+    const nome=limpaNome(g("nome")),d=parseInt(g("dias"),10),v=parseFloat(g("valor").replace(",","."));
+    const rot=`Plano ${i+1}`;
+    if(!nome){$("plErr").textContent=`${rot}: informe o nome do plano.`;return null}
+    const k=norm(nome);
+    if(k==="teste gratis"||vistos.includes(k)){$("plErr").textContent=`${rot}: o nome “${nome}” já está em uso. Escolha nomes diferentes.`;return null}
+    vistos.push(k);
+    if(!(d>=1&&d<=3650)){$("plErr").textContent=`${rot}: informe a duração em dias (de 1 a 3650).`;return null}
+    if(!isFinite(v)||v<0){$("plErr").textContent=`${rot}: informe um valor válido.`;return null}
+    arr.push({nome,dias:d,valor:Math.round(v*100)/100,destaque:g("destaque")});
+  }
+  return arr;
+}
+function salvaPlanos(arr){
+  // se um plano foi renomeado, atualiza os clientes e os pagamentos que usavam o nome antigo
+  const mapa={};PLAN_LIST.forEach((p,i)=>{if(arr[i].nome!==p.nome)mapa[p.nome]=arr[i].nome});
+  try{
+    localStorage.setItem(PKEY,JSON.stringify(arr));
+    if(Object.keys(mapa).length){
+      dados.forEach(c=>{
+        if(Object.hasOwn(mapa,c.plano))c.plano=mapa[c.plano];
+        (c.pags||[]).forEach(p=>{if(Object.hasOwn(mapa,p.plano))p.plano=mapa[p.plano]});
+      });
+      salvar();
+    }
+  }catch(e){$("plErr").textContent="Não foi possível salvar neste navegador.";return false}
+  carregaPlanos();montaSelPlano();render();return true;
+}
+$("bPlanos").onclick=abrePlanos;
+$("plCancel").onclick=()=>$("dPlanos").close();
+$("fPlanos").addEventListener("submit",e=>{
+  e.preventDefault();const o=lePlanos();if(!o||!salvaPlanos(o))return;
+  $("dPlanos").close();aviso("Valores salvos no painel. Para mudar no site, abra “Planos e valores” e clique em “Baixar planos.json”.");
+});
+$("plJson").onclick=()=>{
+  const o=lePlanos();if(!o||!salvaPlanos(o))return;
+  const j={atualizado:new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}),
+    planos:o.map(p=>({nome:p.nome,dias:p.dias,preco:p.valor,destaque:p.destaque}))};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:"application/json"}));
+  a.download="planos.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  $("plErr").style.color="var(--ok)";$("plErr").textContent="planos.json baixado. Copie para C:\\Temp\\IPTV (ao lado do index.html) e envie a pasta de novo ao Netlify.";
+};
+
+/* ----- cliente: novo / editar ----- */
+let editId=null;
+function abreCli(c){
+  editId=c?c.id:null;$("dCliT").textContent=c?"Editar cliente":"Novo cliente";
+  $("cNome").value=c?.nome||"";$("cZap").value=c?.zap||"";$("cMail").value=c?.email||"";
+  $("cPlano").innerHTML=opts(c?.plano||"");$("cVenc").value=c?.venc||"";$("cUser").value=c?.user||"";$("cObs").value=c?.obs||"";
+  $("dCli").showModal();$("cNome").focus();
+}
+$("bNovo").onclick=()=>abreCli(null);
+$("cCancel").onclick=()=>$("dCli").close();
+$("cZap").addEventListener("input",e=>{
+  const d=dig(e.target.value).slice(0,11);let s=d;
+  if(d.length>2){const k=d.length>10?7:6;s=`(${d.slice(0,2)}) ${d.slice(2,k)}${d.length>k?"-"+d.slice(k):""}`}
+  e.target.value=s;
+});
+$("fCli").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nome=$("cNome").value.trim();
+  if(!nome){$("cNome").focus();return}
+  const o={nome,zap:$("cZap").value.trim(),email:$("cMail").value.trim(),plano:$("cPlano").value,venc:$("cVenc").value,user:$("cUser").value.trim(),obs:$("cObs").value.trim()};
+  if(editId){Object.assign(dados.find(x=>x.id===editId),o)}
+  else dados.push({id:uid(),criado:hoje(),pags:[],...o});
+  salvar();$("dCli").close();render();aviso(editId?"Cliente atualizado.":"Cliente cadastrado.");
+});
+
+/* ----- pagamento / renovação ----- */
+let payId=null;
+function pv(){
+  const c=dados.find(x=>x.id===payId);if(!c)return;
+  const d=$("pData").value||hoje(),p=PLANOS[$("pPlano").value];
+  const base=c.venc&&c.venc>=d?c.venc:d;
+  $("pPv").innerHTML=`Novo vencimento: <b>${fmt(addDias(base,p.dias))}</b> <small style="color:var(--mut)">(${p.dias} dias a partir de ${fmt(base)})</small>`;
+}
+function abrePay(c){
+  payId=c.id;$("pNome").textContent=c.nome+(c.venc?` · vence em ${fmt(c.venc)}`:"");
+  const pl=PLANOS[c.plano]&&c.plano!=="Teste grátis"?c.plano:PLAN_LIST[0].nome;
+  $("pPlano").value=pl;$("pValor").value=PLANOS[pl].valor;$("pData").value=hoje();pv();
+  $("dPay").showModal();
+}
+$("pPlano").onchange=()=>{$("pValor").value=PLANOS[$("pPlano").value].valor;pv()};
+$("pData").onchange=pv;
+$("pCancel").onclick=()=>$("dPay").close();
+$("fPay").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=dados.find(x=>x.id===payId);if(!c)return;
+  const d=$("pData").value||hoje(),pl=$("pPlano").value,p=PLANOS[pl];
+  const base=c.venc&&c.venc>=d?c.venc:d;
+  c.venc=addDias(base,p.dias);c.plano=pl;
+  (c.pags=c.pags||[]).push({data:d,valor:Number($("pValor").value)||0,plano:pl});
+  salvar();$("dPay").close();render();aviso(`Pagamento registrado. Novo vencimento: ${fmt(c.venc)}.`);
+});
+
+/* ----- ações da tabela ----- */
+function waLink(c){
+  let n=dig(c.zap);if(!n)return null;if(n.length<=11)n="55"+n;
+  const s=situacao(c);
+  const quando=!c.venc?"ainda não tem um plano ativo":s.k==="vencido"?`venceu em ${fmt(c.venc)}`:`vence em ${fmt(c.venc)}`;
+  const t=`Olá, ${c.nome.split(" ")[0]}! Seu acesso IPTV${c.plano?" (plano "+c.plano+")":""} ${quando}. ${MSG_PIX}`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(t)}`;
+}
+$("tb").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const c=dados.find(x=>x.id===b.dataset.id);if(!c)return;
+  const a=b.dataset.a;
+  if(a==="pay")abrePay(c);
+  else if(a==="ed")abreCli(c);
+  else if(a==="wa"){const l=waLink(c);if(l)window.open(l,"_blank","noopener");else aviso("Esse cliente não tem WhatsApp cadastrado.",true)}
+  else if(a==="del"){if(confirm(`Excluir ${c.nome}? Isso não pode ser desfeito.`)){dados=dados.filter(x=>x!==c);salvar();render();aviso("Cliente excluído.")}}
+});
+
+/* ----- CSV ----- */
+const COLS=["nome","whatsapp","email","plano","vencimento","usuario_iptv","obs","criado","pagamentos"];
+const csvCel=v=>{v=String(v??"");return /[",;\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+$("bExp").onclick=()=>{
+  if(!dados.length){aviso("Não há clientes para exportar.",true);return}
+  const rows=dados.map(c=>[c.nome,c.zap,c.email,c.plano,c.venc,c.user,c.obs,c.criado,(c.pags||[]).map(p=>`${p.data}|${p.valor}|${p.plano}`).join(";")]);
+  const txt="﻿"+[COLS,...rows].map(r=>r.map(csvCel).join(",")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));
+  a.download=`clientes-clauberplay-${hoje()}.csv`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  aviso("Arquivo CSV gerado (veja sua pasta de Downloads).");
+};
+function parseCsv(t){
+  t=t.replace(/^﻿/,"");
+  const first=t.split(/\r?\n/,1)[0]||"";
+  const sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+  const out=[];let row=[],cur="",q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===sep){row.push(cur);cur=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(cur);cur="";out.push(row);row=[]}
+    else cur+=ch;
+  }
+  if(cur!==""||row.length){row.push(cur);out.push(row)}
+  return out.filter(r=>r.some(x=>x.trim()!==""));
+}
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const planoNorm=s=>{const n=norm(s);if(!n)return"";if(n.includes("teste"))return"Teste grátis";return Object.keys(PLANOS).find(p=>n.includes(norm(p)))||""};
+const mapa={nome:["nome","name","cliente"],zap:["whatsapp","telefone","celular","phone"],email:["email","e mail"],plano:["plano","plan"],venc:["vencimento","vence"],user:["usuario iptv","usuario","login"],obs:["obs","observacoes","observacao"],criado:["criado","created at","created","data"],pags:["pagamentos"]};
+$("bImp").onclick=()=>$("fImp").click();
+$("fImp").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const rows=parseCsv(await f.text());
+  if(rows.length<2){aviso("CSV vazio ou sem linhas de dados.",true);return}
+  const head=rows[0].map(norm),idx={};
+  for(const k in mapa){idx[k]=head.findIndex(h=>mapa[k].includes(h))}
+  if(idx.nome<0&&idx.zap<0){aviso("Não encontrei as colunas “nome” e “whatsapp” no CSV.",true);return}
+  let add=0,upd=0;
+  rows.slice(1).forEach(r=>{
+    const g=k=>idx[k]>=0?(r[idx[k]]||"").trim():"";
+    const nome=g("nome"),zap=g("zap");
+    if(!nome&&!zap)return;
+    const venc=/^\d{4}-\d{2}-\d{2}$/.test(g("venc"))?g("venc"):(/^\d{2}\/\d{2}\/\d{4}$/.test(g("venc"))?g("venc").split("/").reverse().join("-"):"");
+    const criado=(g("criado").match(/^\d{4}-\d{2}-\d{2}/)||[hoje()])[0];
+    const pags=g("pags")?g("pags").split(";").map(s=>{const[d,v,p]=s.split("|");return{data:d,valor:Number(v)||0,plano:p||""}}).filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.data)):[];
+    const novo={nome:nome||"(sem nome)",zap,email:g("email"),plano:planoNorm(g("plano")),venc,user:g("user"),obs:g("obs"),criado,pags};
+    const key=dig(zap).slice(-11),ex=key.length>=10?dados.find(c=>dig(c.zap).slice(-11)===key):null;
+    if(ex){ // completa só o que estiver vazio
+      for(const k of["email","plano","venc","user","obs"])if(!ex[k]&&novo[k])ex[k]=novo[k];
+      if(pags.length&&!(ex.pags||[]).length)ex.pags=pags;
+      upd++;
+    }else{dados.push({id:uid(),...novo});add++}
+  });
+  salvar();render();aviso(`Importação concluída: ${add} novo(s), ${upd} já existente(s) atualizado(s).`);
+});
+
+/* ===== Área Restrita: administrador e login ===== */
+const CK="clauberplay_admin_v1",SK="clauberplay_sessao",ITER=200000;
+const enc=new TextEncoder();
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hash(pw,salt,it){
+  const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:it},k,256));
+}
+let cred=null;try{cred=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
+let sess=false,falhas=0,bloq=0;
+try{sess=sessionStorage.getItem(SK)==="1"}catch(e){}
+const gErro=t=>{$("gErr").textContent=t};
+function mostra(){
+  const ok=!!cred&&sess;
+  $("app").hidden=!ok;$("gate").hidden=ok;
+  if(ok){render();return}
+  /* no site público, só quem abre painel.html#criar pode criar o administrador (no seu PC, direto) */
+  const bloqueado=!cred&&!(location.protocol==="file:"||location.hash==="#criar");
+  $("gForm").classList.toggle("off",bloqueado);
+  if(bloqueado){$("gT").textContent="Área Restrita";$("gP").textContent="Acesso exclusivo do administrador do site.";return}
+  const setup=!cred;
+  $("gT").textContent=setup?"Criar administrador":"Área Restrita";
+  $("gP").textContent=setup?"Primeiro acesso: escolha o usuário, um e-mail de recuperação e uma senha forte (mínimo 8 caracteres). Em seguida será mostrado um código de recuperação para você anotar.":"Entre com o usuário e a senha de administrador.";
+  $("gConfW").hidden=!setup;$("gMailW").hidden=!setup;$("gGo").textContent=setup?"Criar e entrar":"Entrar";
+  $("gForgot").hidden=setup;$("gPass").autocomplete=setup?"new-password":"current-password";
+}
+$("gForm").addEventListener("submit",async e=>{
+  e.preventDefault();gErro("");
+  if(!(window.crypto&&crypto.subtle))return gErro("Este navegador não permite a proteção por senha neste endereço. Abra o site pelo endereço https.");
+  const u=$("gUser").value.trim(),p=$("gPass").value;
+  if(!cred){
+    if(u.length<3)return gErro("O usuário precisa ter pelo menos 3 caracteres.");
+    if(p.length<8)return gErro("A senha precisa ter pelo menos 8 caracteres.");
+    if(p!==$("gConf").value)return gErro("As senhas não conferem.");
+    const mail=$("gMail").value.trim().toLowerCase();
+    if(!MAIL_RE.test(mail))return gErro("Informe um e-mail válido para a recuperação de senha.");
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const cod=novoCodigo();
+    const novo={user:u,email:mail,salt:b64(salt),it:ITER,hash:await hash(p,salt,ITER),...await selaCodigo(cod)};
+    try{localStorage.setItem(CK,JSON.stringify(novo))}catch(_){return gErro("Não foi possível salvar o acesso neste navegador.")}
+    cred=novo;
+    mostraCodigo(cod,entrar);return;
+  }else{
+    if(Date.now()<bloq)return gErro("Muitas tentativas. Aguarde alguns segundos.");
+    const h=await hash(p,unb64(cred.salt),cred.it);
+    if(u.toLowerCase()!==cred.user.toLowerCase()||h!==cred.hash){
+      if(++falhas>=5){falhas=0;bloq=Date.now()+30000;return gErro("Muitas tentativas. Aguarde 30 segundos.")}
+      return gErro("Usuário ou senha incorretos.");
+    }
+    falhas=0;
+    if(!cred.rh){abreMigra();return}
+  }
+  entrar();
+});
+function entrar(){
+  sess=true;try{sessionStorage.setItem(SK,"1")}catch(_){}
+  $("gForm").reset();mostra();
+}
+
+/* e-mail + código de recuperação */
+const MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ALF="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const normCod=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function novoCodigo(){let s="";crypto.getRandomValues(new Uint8Array(16)).forEach(b=>s+=ALF[b%32]);return s.match(/.{4}/g).join("-")}
+async function selaCodigo(cod){const s=crypto.getRandomValues(new Uint8Array(16));return{rs:b64(s),rh:await hash(normCod(cod),s,ITER)}}
+function mostraCodigo(cod,depois){
+  $("codTxt").textContent=cod;$("codOk").checked=false;$("codGo").disabled=true;$("codCopy").textContent="Copiar código";
+  $("codOk").onchange=()=>{$("codGo").disabled=!$("codOk").checked};
+  $("codCopy").onclick=()=>{try{navigator.clipboard.writeText(cod).then(()=>{$("codCopy").textContent="Copiado ✓"},()=>{})}catch(_){}};
+  $("codGo").onclick=()=>{$("dCode").close();depois()};
+  $("dCode").showModal();
+}
+$("dCode").addEventListener("cancel",e=>e.preventDefault()); // só fecha após confirmar que anotou
+$("dMail").addEventListener("cancel",e=>e.preventDefault());
+function abreMigra(){$("mMail").value=cred.email||"";$("mErr").textContent="";$("dMail").showModal();$("mMail").focus()}
+$("fMail").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const mail=$("mMail").value.trim().toLowerCase();
+  if(!MAIL_RE.test(mail)){$("mErr").textContent="Informe um e-mail válido.";return}
+  const cod=novoCodigo(),novo={...cred,email:mail,...await selaCodigo(cod)};
+  try{localStorage.setItem(CK,JSON.stringify(novo))}catch(_){$("mErr").textContent="Não foi possível salvar.";return}
+  cred=novo;$("dMail").close();mostraCodigo(cod,entrar);
+});
+$("bSair").onclick=()=>{sess=false;try{sessionStorage.removeItem(SK)}catch(_){}mostra()};
+
+/* alterar senha */
+$("bSenha").onclick=()=>{["sAtual","sNova","sConf"].forEach(i=>$(i).value="");$("sErr").textContent="";$("dSenha").showModal();$("sAtual").focus()};
+$("sCancel").onclick=()=>$("dSenha").close();
+$("fSenha").addEventListener("submit",async e=>{
+  e.preventDefault();const er=t=>{$("sErr").textContent=t};er("");
+  const a=$("sAtual").value,n=$("sNova").value;
+  if(await hash(a,unb64(cred.salt),cred.it)!==cred.hash)return er("Senha atual incorreta.");
+  if(n.length<8)return er("A nova senha precisa ter pelo menos 8 caracteres.");
+  if(n!==$("sConf").value)return er("As senhas novas não conferem.");
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const novo={user:cred.user,salt:b64(salt),it:ITER,hash:await hash(n,salt,ITER)};
+  try{localStorage.setItem(CK,JSON.stringify(novo))}catch(_){return er("Não foi possível salvar.")}
+  cred=novo;$("dSenha").close();aviso("Senha alterada.");
+});
+
+/* esqueci a senha: só apagando acesso e clientes */
+$("gForgot").onclick=()=>{["rcMail","rcCod","rcNova","rcConf"].forEach(i=>$(i).value="");$("rcErr").textContent="";$("dRecup").showModal();$("rcMail").focus()};
+$("rcCancel").onclick=()=>$("dRecup").close();
+$("rcWipe").onclick=()=>{$("dRecup").close();$("rTxt").value="";$("dReset").showModal();$("rTxt").focus()};
+$("fRecup").addEventListener("submit",async e=>{
+  e.preventDefault();const er=t=>{$("rcErr").textContent=t};er("");
+  if(!(window.crypto&&crypto.subtle))return er("Este navegador não permite a verificação neste endereço.");
+  if(!cred.rh)return er("Este acesso foi criado sem e-mail de recuperação. Use a opção de apagar tudo e recomeçar.");
+  if(Date.now()<bloq)return er("Muitas tentativas. Aguarde alguns segundos.");
+  const n=$("rcNova").value;
+  const okMail=$("rcMail").value.trim().toLowerCase()===cred.email;
+  const okCod=await hash(normCod($("rcCod").value),unb64(cred.rs),cred.it)===cred.rh;
+  if(!okMail||!okCod){
+    if(++falhas>=5){falhas=0;bloq=Date.now()+30000;return er("Muitas tentativas. Aguarde 30 segundos.")}
+    return er("E-mail ou código de recuperação incorretos.");
+  }
+  falhas=0;
+  if(n.length<8)return er("A nova senha precisa ter pelo menos 8 caracteres.");
+  if(n!==$("rcConf").value)return er("As senhas novas não conferem.");
+  const salt=crypto.getRandomValues(new Uint8Array(16)),cod=novoCodigo();
+  const novo={user:cred.user,email:cred.email,salt:b64(salt),it:ITER,hash:await hash(n,salt,ITER),...await selaCodigo(cod)};
+  try{localStorage.setItem(CK,JSON.stringify(novo))}catch(_){return er("Não foi possível salvar.")}
+  cred=novo;$("dRecup").close();mostraCodigo(cod,entrar); // gera um novo código e entra
+});
+$("rCancel").onclick=()=>$("dReset").close();
+$("fReset").addEventListener("submit",e=>{
+  e.preventDefault();
+  if($("rTxt").value.trim().toUpperCase()!=="APAGAR")return;
+  try{localStorage.removeItem(CK);localStorage.removeItem(KEY);sessionStorage.removeItem(SK)}catch(_){}
+  cred=null;sess=false;dados=[];$("dReset").close();mostra();
+});
+
+addEventListener("hashchange",mostra);
+mostra();
+</script>
+</body>
+</html>

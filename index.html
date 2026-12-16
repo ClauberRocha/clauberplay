@@ -109,9 +109,8 @@ footer{padding:26px 0 14px;text-align:center;color:var(--mut);font-size:13px;bor
   header .wrap{flex-wrap:wrap;padding-top:6px;padding-bottom:0}
   .hd-r{display:contents}
   .theme{margin-left:0;order:2}
-  nav{order:3;width:100%;overflow-x:auto;gap:0;margin:0 calc(var(--pad) * -1);padding:0 calc(var(--pad) - 12px);scrollbar-width:none}
-  nav::-webkit-scrollbar{display:none}
-  nav a{flex:none}
+  nav{order:3;width:100%;flex-wrap:wrap;gap:0;margin:0 calc(var(--pad) * -1);padding:0 calc(var(--pad) - 12px) 4px}
+  nav a{flex:none;padding:8px 10px}
   .cta .btn{width:100%}
   .tag{margin-top:10px}
   /* tabelas viram cartões empilhados */
@@ -151,6 +150,33 @@ footer{padding:26px 0 14px;text-align:center;color:var(--mut);font-size:13px;bor
   header{position:static}
   section[id]{scroll-margin-top:12px}
 }
+nav a.area{border:2px solid var(--ink);margin-left:6px;white-space:nowrap}
+@media (max-width:639.98px){nav a.area{margin:4px 0 6px 6px}}
+/* ---------- foto do topo ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center}
+.hero-img{margin:6px 0 0;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:8px 8px 0 var(--shadow);background:var(--card);aspect-ratio:3/2}
+.hero-img img{display:block;width:100%;height:100%;object-fit:cover}
+[data-theme=dark] .hero-img img{filter:brightness(.9)}
+@media (min-width:960px){
+  .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:44px}
+  .hero-img{margin-top:24px}
+}
+
+/* ---------- cadastro (modal) ---------- */
+dialog.cad{border:2px solid var(--ink);border-radius:20px;background:var(--card);color:var(--ink);padding:clamp(20px,4vw,30px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:8px 8px 0 var(--shadow);margin:auto}
+dialog.cad::backdrop{background:#060a14b3}
+.cad h2{font-size:clamp(26px,5vw,32px);margin-bottom:4px}
+.cad .x{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;background:transparent;color:var(--ink);font-size:26px;cursor:pointer;border-radius:50%}
+.cad .pl{display:inline-block;background:var(--panel);color:#ffd24a;font-size:12px;font-weight:700;letter-spacing:.8px;padding:4px 10px;border-radius:5px;margin:6px 0 14px}
+.cad label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+.cad input[type=text],.cad input[type=tel],.cad input[type=email]{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif}
+.cad input.bad{border-color:var(--red)}
+.cad .ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin:14px 0 4px;font-weight:400}
+.cad .ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--red)}
+.cad .err{color:var(--red);font-size:13px;min-height:18px;margin:6px 0 10px;font-weight:600}
+.cad .hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.cad .btn{width:100%;border-radius:12px}
+.cad .fine{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important}
@@ -160,12 +186,13 @@ footer{padding:26px 0 14px;text-align:center;color:var(--mut);font-size:13px;bor
 <body>
 <header><div class="wrap">
   <div class="logo">Clauber<b>Play</b><i>IPTV</i></div>
-  <div class="hd-r"><nav aria-label="Seções"><a href="#planos">Planos</a><a href="#tabela">Preços</a><a href="#faq">Dúvidas</a></nav>
+  <div class="hd-r"><nav aria-label="Seções"><a href="#planos">Planos</a><a href="#tabela">Preços</a><a href="#faq">Dúvidas</a><a href="painel.html" class="area" rel="nofollow">🔒 Área Restrita</a></nav>
   <button class="theme" id="theme" type="button" aria-label="Alternar tema claro ou escuro">🌙 Escuro</button></div>
 </div></header>
 
 <main class="wrap">
 <div class="crumb">Início › Planos e preços</div>
+<div class="hero"><div class="hero-txt">
 <span class="tag">PLANOS E PREÇOS</span>
 <h1>Planos IPTV: escolha por quanto tempo quer assistir</h1>
 <p class="lead">Mesmo conteúdo em todos os planos. Você só escolhe a duração: quanto maior o plano, menor o custo por mês.</p>
@@ -175,6 +202,9 @@ footer{padding:26px 0 14px;text-align:center;color:var(--mut);font-size:13px;bor
   <a class="btn" id="testBtn" data-wa="Olá! Quero pedir um teste grátis do IPTV." href="#" target="_blank" rel="noopener">Testar antes, grátis</a>
 </div>
 <div class="meta" id="meta"></div>
+</div>
+<figure class="hero-img"><img src="tv-streaming.jpg" width="2400" height="1597" alt="Smart TV ligada exibindo o catálogo de canais, filmes e séries" fetchpriority="high"></figure>
+</div>
 
 <div class="quick"><small>RESPOSTA RÁPIDA</small><p id="quick"></p></div>
 
@@ -192,7 +222,7 @@ footer{padding:26px 0 14px;text-align:center;color:var(--mut);font-size:13px;bor
 
 <section>
   <h2>Quanto você economiza</h2>
-  <p class="sub">Comparando com renovar o plano Basic mês a mês pelo mesmo período.</p>
+  <p class="sub">Comparando com renovar o plano <span id="baseNome">Basic</span> mês a mês pelo mesmo período.</p>
   <div class="scroll"><table id="eco"></table></div>
 </section>
 
@@ -215,6 +245,28 @@ footer{padding:26px 0 14px;text-align:center;color:var(--mut);font-size:13px;bor
 
 <footer><div class="wrap" id="foot"></div></footer>
 
+<dialog class="cad" id="cad" aria-labelledby="cadT">
+  <button class="x" id="cadX" type="button" aria-label="Fechar">×</button>
+  <h2 id="cadT">Quase lá!</h2>
+  <span class="pl" id="cadPl"></span>
+  <form name="cadastro" id="cadForm" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="cadastro">
+    <input type="hidden" name="plano" id="fPlano">
+    <input type="hidden" name="origem" id="fOrigem">
+    <p class="hp"><label>Não preencha: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <label for="fNome">Nome</label>
+    <input type="text" id="fNome" name="nome" autocomplete="name" placeholder="Seu nome completo" required>
+    <label for="fZap">WhatsApp</label>
+    <input type="tel" id="fZap" name="whatsapp" autocomplete="tel-national" inputmode="tel" placeholder="(98) 99999-9999" required>
+    <label for="fMail">E-mail</label>
+    <input type="email" id="fMail" name="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" required>
+    <label class="ck"><input type="checkbox" id="fOk" name="aceite" value="sim"><span>Autorizo o uso dos meus dados para contato sobre minha assinatura.</span></label>
+    <div class="err" id="cadErr" role="alert"></div>
+    <button class="btn red" type="submit" id="cadGo">Continuar no WhatsApp</button>
+    <p class="fine">Seus dados não são compartilhados com terceiros.</p>
+  </form>
+</dialog>
+
 <button class="top" id="top" type="button" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
 <div class="bar"><a class="btn red" id="barBtn" data-wa="" href="#" target="_blank" rel="noopener"></a></div>
 
@@ -225,8 +277,10 @@ const WHATSAPP = "5598986001270";   // 55 + DDD + número, só dígitos
 const TESTE_GRATIS = true;          // false se você não oferece teste
 const TEXTO_TESTE = "Pedir teste grátis";
 const PAGAMENTO = "Pix";            // formas que você aceita, ex.: "Pix ou cartão"
-const ATUALIZADO = "15 de dezembro de 2026";
-const PLANOS = [
+let ATUALIZADO = "15 de dezembro de 2026";
+/* Valores padrão. Para mudar os preços sem mexer aqui, use o painel (Planos e valores)
+   e coloque o arquivo planos.json ao lado deste index.html. */
+let PLANOS = [
   {nome:"Basic",   dur:"30 dias", dias:30,  preco:35},
   {nome:"Medium",  dur:"3 meses", dias:90,  preco:90},
   {nome:"Platinum",dur:"6 meses", dias:180, preco:200, destaque:"MENOR CUSTO"}
@@ -243,9 +297,26 @@ const INCLUI = [
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const $=id=>document.getElementById(id);
 const mes=p=>p.preco/(p.dias/30);
-const base=PLANOS[0], menor=PLANOS.reduce((a,b)=>mes(b)<mes(a)?b:a);
+let base,menor;
 const link=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const durTxt=d=>d%30===0&&d>=60?`${d/30} meses`:`${d} dias`;
 
+/* lê planos.json (gerado no painel) e troca preço/duração/selo dos planos */
+function aplica(j){
+  if(!j||!Array.isArray(j.planos))return;
+  const limpa=(s,n)=>String(s||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,n);
+  PLANOS=PLANOS.map((p,i)=>{
+    const x=j.planos[i];if(!x)return p;
+    const dias=parseInt(x.dias,10),preco=Number(x.preco);
+    if(!(dias>=1&&dias<=3650)||!isFinite(preco)||preco<0)return p;
+    return {...p,nome:limpa(x.nome,20)||p.nome,dias,dur:durTxt(dias),preco,destaque:typeof x.destaque==="string"?limpa(x.destaque,24):p.destaque};
+  });
+  if(typeof j.atualizado==="string"&&j.atualizado)ATUALIZADO=j.atualizado;
+}
+
+function montar(){
+base=PLANOS[0];menor=PLANOS.reduce((a,b)=>mes(b)<mes(a)?b:a);
+$("baseNome").textContent=base.nome;
 $("chips").innerHTML=[`A partir de ${brl(base.preco)}`,PAGAMENTO,"Sem fidelidade",`${PLANOS.length} planos`].map(t=>`<span>${t}</span>`).join("");
 $("meta").textContent=`Atualizado em ${ATUALIZADO}`;
 $("quick").textContent=`Os planos do ${MARCA} custam a partir de ${brl(base.preco)} por mês. Todos têm o mesmo conteúdo; o que muda é a duração (${PLANOS.map(p=>p.dias).join(", ")} dias). Não há fidelidade nem renovação automática.`;
@@ -256,7 +327,7 @@ $("plans").innerHTML=PLANOS.map((p,i)=>{
   <h3>${p.nome}</h3><div class="dur">${p.dur}</div>
   <div class="price">${brl(p.preco)}</div><div class="per">${eq}</div>
   <ul>${INCLUI.slice(0,4).map(x=>`<li>${x}</li>`).join("")}</ul>
-  <a class="btn red full" data-wa="Olá! Quero assinar o plano ${p.nome} (${p.dur}) por ${brl(p.preco)}." href="#" target="_blank" rel="noopener">Assinar o ${p.nome}</a></div>`}).join("");
+  <a class="btn red full" data-plano="${p.nome}" data-wa="Olá! Quero assinar o plano ${p.nome} (${p.dur}) por ${brl(p.preco)}." href="#" target="_blank" rel="noopener">Assinar o ${p.nome}</a></div>`}).join("");
 
 $("tbl").innerHTML=`<tr><th>Plano</th><th>Duração</th><th>Valor total</th><th>Por mês</th></tr>`+
  PLANOS.map(p=>`<tr><td data-label="Plano"><b>${p.nome}</b></td><td data-label="Duração">${p.dur} (${p.dias} dias)</td><td data-label="Valor total">${brl(p.preco)}</td><td data-label="Por mês">${brl(mes(p))}</td></tr>`).join("");
@@ -280,8 +351,60 @@ $("faqs").innerHTML=FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p
 if(!TESTE_GRATIS)$("testBtn").style.display="none";
 $("barBtn").textContent=TESTE_GRATIS?TEXTO_TESTE:"Pedir pelo WhatsApp";
 $("barBtn").dataset.wa=TESTE_GRATIS?"Olá! Quero pedir um teste grátis do IPTV.":"Olá! Quero assinar um plano IPTV.";
-$("foot").textContent=`© ${MARCA} · Suporte pelo WhatsApp`;
+$("foot").innerHTML=`© ${MARCA} · Suporte pelo WhatsApp · <a href="painel.html" rel="nofollow" style="color:inherit">🔒 Área Restrita</a>`;
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=link(a.dataset.wa));
+}
+
+/* carrega os valores atuais; se não houver planos.json, usa os padrão */
+let montado=false;
+const tmr=setTimeout(()=>{if(!montado){montado=true;montar()}},1500);
+fetch("planos.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+  if(montado)return;montado=true;clearTimeout(tmr);aplica(j);montar();
+});
+
+/* ===== cadastro do cliente antes do WhatsApp ===== */
+const dlg=$("cad"),form=$("cadForm"),err=$("cadErr");
+let pend=null; // botão clicado
+const qual=a=>{if(a.dataset.plano)return a.dataset.plano;const m=a.dataset.wa.match(/plano (\w+)/i);return m&&m[1].toUpperCase()!=="IPTV"?m[1]:(/teste/i.test(a.dataset.wa)?"Teste grátis":"Plano a definir")};
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-wa]");if(!a)return;
+  e.preventDefault();pend=a;
+  const pl=qual(a);
+  $("cadPl").textContent=pl==="Teste grátis"?"TESTE GRÁTIS":pl==="Plano a definir"?"ASSINATURA":`PLANO ${pl.toUpperCase()}`;
+  $("fPlano").value=pl;$("fOrigem").value=a.textContent.trim();
+  err.textContent="";form.querySelectorAll("input").forEach(i=>i.classList.remove("bad"));
+  if(dlg.showModal){dlg.showModal();setTimeout(()=>$("fNome").focus(),50)}
+  else window.open(a.href,"_blank","noopener"); // navegador sem <dialog>
+});
+$("cadX").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+$("fZap").addEventListener("input",e=>{ // máscara (99) 99999-9999
+  let d=e.target.value.replace(/\D/g,"").slice(0,11),s=d;
+  if(d.length>2)s=`(${d.slice(0,2)}) ${d.slice(2,d.length>10?7:6)}${d.length>(d.length>10?7:6)?"-"+d.slice(d.length>10?7:6):""}`;
+  e.target.value=s;
+});
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const nome=$("fNome").value.trim(),zap=$("fZap").value.replace(/\D/g,""),mail=$("fMail").value.trim();
+  const bad=[];
+  if(nome.length<3||!/\s/.test(nome))bad.push([$("fNome"),"Informe seu nome e sobrenome."]);
+  else if(zap.length<10)bad.push([$("fZap"),"Informe o WhatsApp com DDD."]);
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))bad.push([$("fMail"),"Informe um e-mail válido."]);
+  else if(!$("fOk").checked)bad.push([$("fOk"),"Marque a autorização para continuar."]);
+  form.querySelectorAll("input").forEach(i=>i.classList.remove("bad"));
+  if(bad.length){bad[0][0].classList.add("bad");bad[0][0].focus();err.textContent=bad[0][1];return}
+  // 1) salva o cadastro (Netlify Forms) — não bloqueia o WhatsApp se falhar
+  try{
+    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},keepalive:true,
+      body:new URLSearchParams(new FormData(form)).toString()}).catch(()=>{});
+  }catch(_){}
+  // 2) abre o WhatsApp com os dados do cliente
+  const pl=$("fPlano").value;
+  const msg=pend.dataset.wa+`\nNome: ${nome}\nWhatsApp: ${$("fZap").value}\nE-mail: ${mail}`;
+  const w=window.open(link(msg),"_blank","noopener");
+  if(!w)location.href=link(msg);
+  dlg.close();form.reset();
+});
 
 /* voltar ao topo */
 const topBtn=$("top");
