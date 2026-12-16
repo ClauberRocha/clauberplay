@@ -1,0 +1,59 @@
+﻿GUIA DO COMPRADOR - SITE DE PLANOS IPTV + AREA RESTRITA
+=========================================================
+
+O QUE VEM NESTA PASTA
+- index.html          Site de vendas (o que o cliente ve)
+- painel.html         Area Restrita (painel do administrador)
+- config.js           CONFIGURACOES (o unico arquivo que voce precisa editar)
+- tv-streaming.jpg    Foto do topo do site
+- planos.json         (opcional) gerado pelo painel, com os precos atuais
+
+1) PERSONALIZE (config.js)
+Abra o config.js no Bloco de Notas, altere o que esta entre aspas e salve:
+  MARCA / LOGO / SELO   nome e logo do topo
+  WHATSAPP              seu numero: 55 + DDD + numero, so digitos (ex.: 5511999998888)
+  PAGAMENTO             formas aceitas (ex.: "Pix" ou "Pix ou cartao")
+  TESTE_GRATIS          true = mostra o botao de teste | false = esconde
+  PLANOS                nomes, duracao (dias) e precos iniciais
+  INCLUI                lista do que todo plano inclui
+IMPORTANTE: troque o WHATSAPP pelo SEU numero. Se estiver vazio ou invalido, o
+site mostra um aviso vermelho no topo.
+
+2) PUBLIQUE NO NETLIFY (gratis)
+  a) Crie sua conta em https://app.netlify.com
+  b) Acesse https://app.netlify.com/drop e arraste ESTA PASTA inteira.
+  c) O Netlify mostra o endereco do site (ex.: https://sualoja.netlify.app).
+     Depois, ele fica em app.netlify.com > Projects (ou Sites) > seu site: o
+     endereco aparece logo abaixo do nome do site. Voce pode trocar o nome em
+     Site configuration > Change site name.
+Os cadastros de clientes feitos no site aparecem em Netlify > Forms > cadastro.
+
+3) CRIE O SEU USUARIO E SENHA DE ADMINISTRADOR (cada comprador cria o seu)
+  a) Pegue o endereco do seu site e acrescente /painel.html#criar no final.
+     Exemplo: https://sualoja.netlify.app/painel.html#criar
+     (o "#criar" so e necessario no primeiro acesso)
+  b) Informe: usuario, e-mail de recuperacao e senha (minimo 8 caracteres).
+  c) O painel mostra um CODIGO DE RECUPERACAO. Anote em lugar seguro: ele aparece
+     uma unica vez e permite redefinir a senha sem perder os clientes.
+  d) Depois, e so clicar em "Area Restrita" no site e entrar com seu usuario e senha.
+Visitantes que clicam em "Area Restrita" sem ter acesso veem apenas um aviso e nao
+conseguem criar um administrador.
+
+4) USO DIARIO
+- "Importar CSV": traga os cadastros do site (Netlify > Forms > cadastro > Export CSV).
+- "Pagamento": registra o pagamento e calcula o novo vencimento.
+- "Cobrar": abre o WhatsApp do cliente com a mensagem de cobranca pronta.
+- "Planos e valores": altera nome, duracao e preco dos planos. Para refletir no site,
+  clique em "Salvar e baixar planos.json", copie para a pasta do site e envie a
+  pasta de novo ao Netlify.
+
+5) AVISOS IMPORTANTES
+- Os clientes e o financeiro ficam SOMENTE no navegador e no computador onde voce usa
+  o painel, no mesmo endereco. Em outro aparelho o painel aparece vazio. Faca
+  "Exportar CSV" com frequencia como backup.
+- O login da Area Restrita e uma trava simples, nao seguranca de servidor. Nao use
+  uma senha que voce usa em outros lugares.
+- Esqueceu a senha? Use "Esqueci a senha" com seu e-mail e o codigo de recuperacao.
+  Sem o codigo, so e possivel apagar o acesso E todos os clientes do navegador e
+  recomecar (por isso o backup em CSV).
+- O plano gratuito do Netlify aceita cerca de 100 cadastros de formulario por mes.

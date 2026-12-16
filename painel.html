@@ -87,7 +87,7 @@ dialog label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
 <div id="app" hidden>
 <div class="wrap">
 <header>
-  <h1>Painel de Clientes <small>Clauber Play · cadastro, vencimento e pagamento</small></h1>
+  <h1>Painel de Clientes <small><span id="marcaH">Clauber Play</span> · cadastro, vencimento e pagamento</small></h1>
   <div class="tools">
     <button class="btn red" id="bNovo" type="button">+ Novo cliente</button>
     <button class="btn" id="bImp" type="button">Importar CSV</button>
@@ -192,11 +192,16 @@ Para trazer os cadastros do site: Netlify → Forms → cadastro → <i>Export C
   <div class="dact"><button class="btn" type="button" id="pCancel">Cancelar</button><button class="btn ok" type="submit">Confirmar pagamento</button></div>
 </form></dialog>
 
+<script src="config.js"></script>
 <script>
+/* marca, planos iniciais e mensagem de cobrança vêm do arquivo config.js */
+const CFGP=Object.assign({MARCA:"Minha Marca",MENSAGEM_COBRANCA:"Posso te passar os dados do Pix para renovar?",
+  PLANOS:[{nome:"Basic",dias:30,preco:35},{nome:"Medium",dias:90,preco:90},{nome:"Platinum",dias:180,preco:200,destaque:"MENOR CUSTO"}]},window.CONFIG||{});
+document.title=`Painel de Clientes – ${CFGP.MARCA}`;
 const KEY="clauberplay_clientes_v1";
 /* planos: valores padrão + o que você salvar em "Planos e valores" */
 const PKEY="clauberplay_planos_v1";
-const PLANOS_PAD=[{nome:"Basic",dias:30,valor:35,destaque:""},{nome:"Medium",dias:90,valor:90,destaque:""},{nome:"Platinum",dias:180,valor:200,destaque:"MENOR CUSTO"}];
+const PLANOS_PAD=CFGP.PLANOS.slice(0,3).map(p=>({nome:p.nome,dias:p.dias,valor:p.preco,destaque:p.destaque||""}));
 let PLAN_LIST=[],PLANOS={};
 function limpaNome(s){return String(s||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,20)}
 function carregaPlanos(){
@@ -213,8 +218,9 @@ function carregaPlanos(){
   PLANOS["Teste grátis"]={dias:1,valor:0,destaque:""};
 }
 carregaPlanos();
-const MSG_PIX="Posso te passar os dados do Pix para renovar?";
+const MSG_PIX=CFGP.MENSAGEM_COBRANCA;
 const $=id=>document.getElementById(id);
+$("marcaH").textContent=CFGP.MARCA;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 
@@ -430,7 +436,7 @@ $("bExp").onclick=()=>{
   const txt="﻿"+[COLS,...rows].map(r=>r.map(csvCel).join(",")).join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));
-  a.download=`clientes-clauberplay-${hoje()}.csv`;document.body.appendChild(a);a.click();a.remove();
+  a.download=`clientes-${norm(CFGP.MARCA).replace(/ /g,"")||"site"}-${hoje()}.csv`;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   aviso("Arquivo CSV gerado (veja sua pasta de Downloads).");
 };
