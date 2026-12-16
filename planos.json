@@ -1,0 +1,23 @@
+{
+  "atualizado": "15 de dezembro de 2026",
+  "planos": [
+    {
+      "nome": "Basic",
+      "dias": 30,
+      "preco": 35,
+      "destaque": ""
+    },
+    {
+      "nome": "Medium",
+      "dias": 90,
+      "preco": 90,
+      "destaque": ""
+    },
+    {
+      "nome": "Platinum",
+      "dias": 180,
+      "preco": 150,
+      "destaque": "MENOR CUSTO"
+    }
+  ]
+}
