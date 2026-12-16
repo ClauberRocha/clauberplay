@@ -72,3 +72,18 @@ conseguem criar um administrador.
   e) Os dados do painel ficam presos ao endereco (usuario.github.io). Outros sites seus
      no mesmo usuario.github.io compartilham esse armazenamento: use um dominio proprio
      ou o Netlify se hospedar outros sites no mesmo endereco.
+
+
+7) SERVIDORES, DATA DE INCLUSAO E LEMBRETES (painel)
+- "Servidores": cadastre seus servidores IPTV. No cadastro do cliente, escolha em qual
+  servidor ele sera atendido (tambem da para filtrar a lista por servidor).
+- No cadastro do cliente, informe a "Data de inclusao no plano" e o plano: o
+  vencimento e calculado automaticamente (data de inclusao + dias do plano).
+- "Lembretes": 7 dias antes do vencimento o painel avisa (faixa amarela e janela ao
+  entrar) e monta uma mensagem amistosa para o cliente. Voce toca em "Enviar" e o
+  WhatsApp abre com o texto pronto; basta apertar enviar. "Enviar resumo para mim"
+  manda ao SEU WhatsApp (config.js) a lista de quem vence na semana.
+- IMPORTANTE: o envio e SEMI-AUTOMATICO. Este sistema nao tem servidor e o WhatsApp
+  nao permite que um site envie mensagens sozinho. Envio 100% automatico exige a API
+  oficial do WhatsApp Business e um servidor (versao paga/avancada).
+- O texto do lembrete pode ser mudado em MENSAGEM_LEMBRETE no config.js.

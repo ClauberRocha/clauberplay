@@ -47,6 +47,10 @@ dialog label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dact{display:flex;gap:8px;margin-top:18px;justify-content:flex-end}
 .pv{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px}
+.alerta{background:var(--card);border:1px solid var(--warn);border-left:5px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.svrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.svrow small{display:block;color:var(--mut);font-size:12px;word-break:break-all}
+dialog .acts{flex-wrap:wrap}
 .gate{min-height:100dvh;display:grid;place-items:center;padding:16px}
 .gcard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,5vw,30px)}
 .gcard h1{margin:8px 0 6px}
@@ -92,6 +96,8 @@ dialog label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
     <button class="btn red" id="bNovo" type="button">+ Novo cliente</button>
     <button class="btn" id="bImp" type="button">Importar CSV</button>
     <button class="btn" id="bExp" type="button">Exportar CSV</button>
+    <button class="btn" id="bLemb" type="button">🔔 Lembretes</button>
+    <button class="btn" id="bServ" type="button">Servidores</button>
     <button class="btn" id="bPlanos" type="button">Planos e valores</button>
     <button class="btn" id="bSenha" type="button">Alterar senha</button>
     <button class="btn" id="bSair" type="button">Sair</button>
@@ -99,6 +105,7 @@ dialog label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
   </div>
 </header>
 <div id="msg" role="status"></div>
+<div class="alerta" id="alertaLemb" hidden></div>
 <div class="cards" id="cards"></div>
 <div class="filters">
   <input id="q" type="search" placeholder="Buscar por nome, WhatsApp, e-mail ou usuário IPTV">
@@ -109,6 +116,7 @@ dialog label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
     <option value="vencido">Vencidos</option>
     <option value="sem">Sem plano / pendentes</option>
   </select>
+  <select id="fServ" aria-label="Filtrar por servidor"></select>
 </div>
 <table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Plano</th><th>Vencimento</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="empty" id="vazio" hidden></div>
@@ -177,11 +185,32 @@ Para trazer os cadastros do site: Netlify → Forms → cadastro → <i>Export C
   <div class="row2"><div><label>WhatsApp</label><input id="cZap" inputmode="tel" placeholder="(98) 99999-9999"></div>
   <div><label>E-mail</label><input id="cMail" type="email"></div></div>
   <div class="row2"><div><label>Plano</label><select id="cPlano"></select></div>
-  <div><label>Vencimento</label><input id="cVenc" type="date"></div></div>
+  <div><label>Servidor</label><select id="cServ"></select></div></div>
+  <div class="row2"><div><label>Data de inclusão no plano</label><input id="cInicio" type="date"></div>
+  <div><label>Vencimento (automático)</label><input id="cVenc" type="date"></div></div>
+  <div class="gp" id="cVencNota" style="font-size:12.5px;margin-top:4px"></div>
   <label>Usuário IPTV (login criado no painel)</label><input id="cUser">
   <label>Observações</label><textarea id="cObs"></textarea>
   <div class="dact"><button class="btn" type="button" id="cCancel">Cancelar</button><button class="btn red" type="submit">Salvar</button></div>
 </form></dialog>
+
+<dialog id="dServ"><form method="dialog" id="fServ2" novalidate>
+  <h2>Servidores</h2>
+  <p class="gp">Cadastre os servidores IPTV que você usa. No cadastro do cliente você escolhe em qual deles ele será atendido.</p>
+  <div id="svList"></div>
+  <label>Nome do servidor</label><input id="svNome" maxlength="40" placeholder="ex.: Servidor 1">
+  <label>Endereço / DNS (opcional)</label><input id="svUrl" maxlength="120" placeholder="ex.: http://servidor.exemplo.com:8080">
+  <label>Observações (opcional)</label><input id="svObs" maxlength="120">
+  <div class="gerr" id="svErr" role="alert"></div>
+  <div class="dact"><button class="btn" type="button" id="svFechar">Fechar</button><button class="btn red" type="submit" id="svSalvar">Adicionar servidor</button></div>
+</form></dialog>
+
+<dialog id="dLemb"><div>
+  <h2>🔔 Lembretes de renovação</h2>
+  <p class="gp">Clientes que vencem em até 7 dias. Toque em “Enviar” para abrir o WhatsApp com uma mensagem amistosa já escrita; é só apertar enviar lá.</p>
+  <div id="lbList"></div>
+  <div class="dact" style="flex-wrap:wrap"><button class="btn" type="button" id="lbResumo">Enviar resumo para mim</button><button class="btn red" type="button" id="lbFechar">Fechar</button></div>
+</div></dialog>
 
 <dialog id="dPay"><form method="dialog" id="fPay">
   <h2>Registrar pagamento</h2><div id="pNome" style="color:var(--mut);font-size:14px"></div>
@@ -195,7 +224,9 @@ Para trazer os cadastros do site: Netlify → Forms → cadastro → <i>Export C
 <script src="config.js"></script>
 <script>
 /* marca, planos iniciais e mensagem de cobrança vêm do arquivo config.js */
-const CFGP=Object.assign({MARCA:"Minha Marca",MENSAGEM_COBRANCA:"Posso te passar os dados do Pix para renovar?",
+const CFGP=Object.assign({MARCA:"Minha Marca",WHATSAPP:"",
+  MENSAGEM_LEMBRETE:"Olá, {nome}! 😊 Tudo bem? Passando para avisar que o seu acesso ao {marca} (plano {plano}) vence {quando}, em {data}. Para continuar assistindo sem interrupção, é só renovar. {pix} Qualquer dúvida, estou por aqui! 🙌",
+  MENSAGEM_COBRANCA:"Posso te passar os dados do Pix para renovar?",
   PLANOS:[{nome:"Basic",dias:30,preco:35},{nome:"Medium",dias:90,preco:90},{nome:"Platinum",dias:180,preco:200,destaque:"MENOR CUSTO"}]},window.CONFIG||{});
 document.title=`Painel de Clientes – ${CFGP.MARCA}`;
 const KEY="clauberplay_clientes_v1";
@@ -238,6 +269,11 @@ let dados=[];
 try{dados=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){dados=[]}
 const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(dados))}catch(e){aviso("Não foi possível salvar neste navegador. Exporte o CSV agora.",true)}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* servidores IPTV cadastrados */
+const SVKEY="clauberplay_servidores_v1";
+let servs=[];try{servs=JSON.parse(localStorage.getItem(SVKEY)||"[]")}catch(e){servs=[]}
+const salvaServs=()=>{try{localStorage.setItem(SVKEY,JSON.stringify(servs))}catch(e){aviso("Não foi possível salvar os servidores neste navegador.",true)}};
+const nomeServ=id=>(servs.find(s=>s.id===id)||{}).nome||"";
 const dig=s=>String(s||"").replace(/\D/g,"");
 function aviso(t,erro){const m=$("msg");m.textContent=t;m.style.color=erro?"var(--bad)":"var(--ok)";clearTimeout(aviso.t);aviso.t=setTimeout(()=>m.textContent="",7000)}
 
@@ -254,8 +290,9 @@ const pago=c=>situacao(c).k==="ok"||situacao(c).k==="breve";
 /* ----- tela ----- */
 let filtroKpi="";
 function lista(){
-  const q=$("q").value.trim().toLowerCase(),f=$("fSt").value||filtroKpi;
+  const q=$("q").value.trim().toLowerCase(),f=$("fSt").value||filtroKpi,fv=$("fServ").value;
   return dados.filter(c=>{
+    if(fv&&(fv==="__none"?c.serv:c.serv!==fv))return false;
     if(q&&![c.nome,c.zap,c.email,c.user].some(x=>String(x||"").toLowerCase().includes(q))&&!dig(c.zap).includes(dig(q)||"@@"))return false;
     return !f||situacao(c).k===f;
   }).sort((a,b)=>{
@@ -271,13 +308,21 @@ function render(){
   const K=[["",dados.length,"Total de clientes"],["ok",cnt.ok,"Em dia"],["breve",cnt.breve,"Vencem em 7 dias"],["vencido",cnt.vencido,"Vencidos"],["sem",cnt.sem,"Sem plano / pendentes"]];
   $("cards").innerHTML=K.map(([k,n,t])=>`<button type="button" class="kpi${filtroKpi===k&&k!==""&&!$("fSt").value?" on":""}" data-k="${k}"><b>${n}</b><span>${t}</span></button>`).join("")+
     `<div class="kpi" style="cursor:default"><b>${brl(rec)}</b><span>Recebido neste mês</span></div>`;
+  /* filtro de servidores, aviso de lembretes e contador */
+  const fs=$("fServ"),cur=fs.value;
+  fs.innerHTML=`<option value="">Todos os servidores</option>`+servs.map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join("")+`<option value="__none">Sem servidor</option>`;
+  fs.value=[...fs.options].some(o=>o.value===cur)?cur:"";
+  const pe=aEnviar(),np=pendentes().length;
+  $("bLemb").textContent=`🔔 Lembretes${np?` (${np})`:""}`;
+  const al=$("alertaLemb");al.hidden=!pe.length;
+  al.innerHTML=pe.length?`<span>🔔 <b>${pe.length}</b> cliente${pe.length===1?"":"s"} vence${pe.length===1?"":"m"} em até 7 dias e ainda não recebeu lembrete.</span><button class="btn sm red" type="button" id="alVer">Ver lembretes</button>`:"";
   const L=lista(),tb=$("tb");
   tb.innerHTML=L.map(c=>{
     const s=situacao(c);
     return `<tr>
     <td class="nm">${esc(c.nome)}<small>${esc(c.email)}${c.user?` · usuário: ${esc(c.user)}`:""}</small></td>
     <td data-l="WhatsApp">${esc(c.zap)||"—"}</td>
-    <td data-l="Plano">${esc(c.plano)||"—"}</td>
+    <td data-l="Plano">${esc(c.plano)||"—"}${nomeServ(c.serv)?`<small>Servidor: ${esc(nomeServ(c.serv))}</small>`:""}</td>
     <td data-l="Vencimento">${fmt(c.venc)}<small><span class="badge b-${s.k}">${s.txt}</span></small></td>
     <td data-l="Pagamento"><span class="badge ${pago(c)?"b-ok":"b-vencido"}">${pago(c)?"Pago":"Pendente"}</span></td>
     <td class="ac"><div class="acts">
@@ -294,6 +339,7 @@ function render(){
 $("cards").addEventListener("click",e=>{const b=e.target.closest(".kpi[data-k]");if(!b)return;$("fSt").value="";filtroKpi=filtroKpi===b.dataset.k?"":b.dataset.k;render()});
 $("q").addEventListener("input",render);
 $("fSt").addEventListener("change",()=>{filtroKpi="";render()});
+$("fServ").addEventListener("change",render);
 
 /* ----- selects de plano ----- */
 const opts=v=>`<option value="">— sem plano —</option>`+Object.keys(PLANOS).map(p=>`<option${p===v?" selected":""}>${p}</option>`).join("");
@@ -359,10 +405,22 @@ $("plJson").onclick=()=>{
 
 /* ----- cliente: novo / editar ----- */
 let editId=null;
+const selServ=v=>`<option value="">— sem servidor —</option>`+servs.map(s=>`<option value="${s.id}"${s.id===v?" selected":""}>${esc(s.nome)}</option>`).join("");
+/* vencimento = data de inclusão + duração (dias) do plano escolhido */
+function recalcVenc(){
+  const pl=PLANOS[$("cPlano").value],ini=$("cInicio").value;
+  if(pl&&ini){$("cVenc").value=addDias(ini,pl.dias);$("cVencNota").textContent=`Calculado: ${fmt(ini)} + ${pl.dias} dia${pl.dias===1?"":"s"} do plano ${$("cPlano").value}. Você pode ajustar a data, se precisar.`}
+  else $("cVencNota").textContent="Escolha o plano e a data de inclusão para calcular o vencimento automaticamente.";
+}
+$("cPlano").addEventListener("change",recalcVenc);
+$("cInicio").addEventListener("change",recalcVenc);
 function abreCli(c){
   editId=c?c.id:null;$("dCliT").textContent=c?"Editar cliente":"Novo cliente";
   $("cNome").value=c?.nome||"";$("cZap").value=c?.zap||"";$("cMail").value=c?.email||"";
-  $("cPlano").innerHTML=opts(c?.plano||"");$("cVenc").value=c?.venc||"";$("cUser").value=c?.user||"";$("cObs").value=c?.obs||"";
+  $("cPlano").innerHTML=opts(c?.plano||"");$("cServ").innerHTML=selServ(c?.serv||"");
+  $("cInicio").value=c?(c.inicio||""):hoje();$("cVenc").value=c?.venc||"";
+  $("cUser").value=c?.user||"";$("cObs").value=c?.obs||"";
+  $("cVencNota").textContent=c?"":"Escolha o plano e a data de inclusão para calcular o vencimento automaticamente.";
   $("dCli").showModal();$("cNome").focus();
 }
 $("bNovo").onclick=()=>abreCli(null);
@@ -376,7 +434,7 @@ $("fCli").addEventListener("submit",e=>{
   e.preventDefault();
   const nome=$("cNome").value.trim();
   if(!nome){$("cNome").focus();return}
-  const o={nome,zap:$("cZap").value.trim(),email:$("cMail").value.trim(),plano:$("cPlano").value,venc:$("cVenc").value,user:$("cUser").value.trim(),obs:$("cObs").value.trim()};
+  const o={nome,zap:$("cZap").value.trim(),email:$("cMail").value.trim(),plano:$("cPlano").value,serv:$("cServ").value,inicio:$("cInicio").value,venc:$("cVenc").value,user:$("cUser").value.trim(),obs:$("cObs").value.trim()};
   if(editId){Object.assign(dados.find(x=>x.id===editId),o)}
   else dados.push({id:uid(),criado:hoje(),pags:[],...o});
   salvar();$("dCli").close();render();aviso(editId?"Cliente atualizado.":"Cliente cadastrado.");
@@ -404,7 +462,7 @@ $("fPay").addEventListener("submit",e=>{
   const c=dados.find(x=>x.id===payId);if(!c)return;
   const d=$("pData").value||hoje(),pl=$("pPlano").value,p=PLANOS[pl];
   const base=c.venc&&c.venc>=d?c.venc:d;
-  c.venc=addDias(base,p.dias);c.plano=pl;
+  c.venc=addDias(base,p.dias);c.plano=pl;if(!c.inicio)c.inicio=d;
   (c.pags=c.pags||[]).push({data:d,valor:Number($("pValor").value)||0,plano:pl});
   salvar();$("dPay").close();render();aviso(`Pagamento registrado. Novo vencimento: ${fmt(c.venc)}.`);
 });
@@ -428,11 +486,11 @@ $("tb").addEventListener("click",e=>{
 });
 
 /* ----- CSV ----- */
-const COLS=["nome","whatsapp","email","plano","vencimento","usuario_iptv","obs","criado","pagamentos"];
+const COLS=["nome","whatsapp","email","plano","servidor","inclusao","vencimento","usuario_iptv","obs","criado","pagamentos"];
 const csvCel=v=>{v=String(v??"");return /[",;\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
 $("bExp").onclick=()=>{
   if(!dados.length){aviso("Não há clientes para exportar.",true);return}
-  const rows=dados.map(c=>[c.nome,c.zap,c.email,c.plano,c.venc,c.user,c.obs,c.criado,(c.pags||[]).map(p=>`${p.data}|${p.valor}|${p.plano}`).join(";")]);
+  const rows=dados.map(c=>[c.nome,c.zap,c.email,c.plano,nomeServ(c.serv),c.inicio,c.venc,c.user,c.obs,c.criado,(c.pags||[]).map(p=>`${p.data}|${p.valor}|${p.plano}`).join(";")]);
   const txt="﻿"+[COLS,...rows].map(r=>r.map(csvCel).join(",")).join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv;charset=utf-8"}));
@@ -458,7 +516,7 @@ function parseCsv(t){
 }
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const planoNorm=s=>{const n=norm(s);if(!n)return"";if(n.includes("teste"))return"Teste grátis";return Object.keys(PLANOS).find(p=>n.includes(norm(p)))||""};
-const mapa={nome:["nome","name","cliente"],zap:["whatsapp","telefone","celular","phone"],email:["email","e mail"],plano:["plano","plan"],venc:["vencimento","vence"],user:["usuario iptv","usuario","login"],obs:["obs","observacoes","observacao"],criado:["criado","created at","created","data"],pags:["pagamentos"]};
+const mapa={nome:["nome","name","cliente"],zap:["whatsapp","telefone","celular","phone"],email:["email","e mail"],plano:["plano","plan"],serv:["servidor","server"],inicio:["inclusao","data inclusao","inicio"],venc:["vencimento","vence"],user:["usuario iptv","usuario","login"],obs:["obs","observacoes","observacao"],criado:["criado","created at","created","data"],pags:["pagamentos"]};
 $("bImp").onclick=()=>$("fImp").click();
 $("fImp").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -475,16 +533,91 @@ $("fImp").addEventListener("change",async e=>{
     const venc=/^\d{4}-\d{2}-\d{2}$/.test(g("venc"))?g("venc"):(/^\d{2}\/\d{2}\/\d{4}$/.test(g("venc"))?g("venc").split("/").reverse().join("-"):"");
     const criado=(g("criado").match(/^\d{4}-\d{2}-\d{2}/)||[hoje()])[0];
     const pags=g("pags")?g("pags").split(";").map(s=>{const[d,v,p]=s.split("|");return{data:d,valor:Number(v)||0,plano:p||""}}).filter(p=>/^\d{4}-\d{2}-\d{2}$/.test(p.data)):[];
-    const novo={nome:nome||"(sem nome)",zap,email:g("email"),plano:planoNorm(g("plano")),venc,user:g("user"),obs:g("obs"),criado,pags};
+    const dIni=g("inicio"),inicio=/^\d{4}-\d{2}-\d{2}$/.test(dIni)?dIni:(/^\d{2}\/\d{2}\/\d{4}$/.test(dIni)?dIni.split("/").reverse().join("-"):"");
+    let serv="";const sn=g("serv");
+    if(sn){let sv=servs.find(s=>norm(s.nome)===norm(sn));if(!sv){sv={id:uid(),nome:sn.slice(0,40),url:"",obs:""};servs.push(sv);salvaServs()}serv=sv.id}
+    const novo={nome:nome||"(sem nome)",zap,email:g("email"),plano:planoNorm(g("plano")),serv,inicio,venc,user:g("user"),obs:g("obs"),criado,pags};
     const key=dig(zap).slice(-11),ex=key.length>=10?dados.find(c=>dig(c.zap).slice(-11)===key):null;
     if(ex){ // completa só o que estiver vazio
-      for(const k of["email","plano","venc","user","obs"])if(!ex[k]&&novo[k])ex[k]=novo[k];
+      for(const k of["email","plano","serv","inicio","venc","user","obs"])if(!ex[k]&&novo[k])ex[k]=novo[k];
       if(pags.length&&!(ex.pags||[]).length)ex.pags=pags;
       upd++;
     }else{dados.push({id:uid(),...novo});add++}
   });
   salvar();render();aviso(`Importação concluída: ${add} novo(s), ${upd} já existente(s) atualizado(s).`);
 });
+
+/* ===== Servidores ===== */
+let svEdit=null;
+function limpaSv(){svEdit=null;$("svNome").value="";$("svUrl").value="";$("svObs").value="";$("svErr").textContent="";$("svSalvar").textContent="Adicionar servidor"}
+function listaServs(){
+  $("svList").innerHTML=servs.length?servs.map(s=>{const n=dados.filter(c=>c.serv===s.id).length;
+    return `<div class="svrow"><div><b>${esc(s.nome)}</b> <span style="color:var(--mut);font-size:12px">· ${n} cliente${n===1?"":"s"}</span>${s.url||s.obs?`<small>${esc(s.url)}${s.url&&s.obs?" · ":""}${esc(s.obs)}</small>`:""}</div>
+    <div class="acts"><button class="btn sm" type="button" data-sa="ed" data-id="${s.id}">Editar</button><button class="btn sm" type="button" data-sa="del" data-id="${s.id}" aria-label="Excluir servidor">✕</button></div></div>`}).join("")
+    :`<div class="gp" style="margin:8px 0">Nenhum servidor cadastrado ainda.</div>`;
+}
+$("bServ").onclick=()=>{limpaSv();listaServs();$("dServ").showModal()};
+$("svFechar").onclick=()=>$("dServ").close();
+$("fServ2").addEventListener("submit",e=>{
+  e.preventDefault();
+  const nome=$("svNome").value.trim().slice(0,40);
+  if(!nome){$("svErr").textContent="Informe o nome do servidor.";return}
+  if(servs.some(s=>s.id!==svEdit&&norm(s.nome)===norm(nome))){$("svErr").textContent="Já existe um servidor com esse nome.";return}
+  const o={nome,url:$("svUrl").value.trim(),obs:$("svObs").value.trim()};
+  if(svEdit)Object.assign(servs.find(s=>s.id===svEdit),o);else servs.push({id:uid(),...o});
+  salvaServs();limpaSv();listaServs();render();aviso("Servidor salvo.");
+});
+$("svList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-sa]");if(!b)return;
+  const s=servs.find(x=>x.id===b.dataset.id);if(!s)return;
+  if(b.dataset.sa==="ed"){svEdit=s.id;$("svNome").value=s.nome;$("svUrl").value=s.url||"";$("svObs").value=s.obs||"";$("svErr").textContent="";$("svSalvar").textContent="Salvar alterações";$("svNome").focus()}
+  else if(confirm(`Excluir o servidor “${s.nome}”? Os clientes dele ficarão sem servidor.`)){
+    servs=servs.filter(x=>x!==s);dados.forEach(c=>{if(c.serv===s.id)c.serv=""});
+    salvaServs();salvar();limpaSv();listaServs();render();aviso("Servidor excluído.");
+  }
+});
+
+/* ===== Lembretes de renovação (7 dias antes do vencimento) ===== */
+const DIAS_LEMBRETE=7;
+const pendentes=()=>dados.filter(c=>{const s=situacao(c);return s.d!==null&&s.d>=0&&s.d<=DIAS_LEMBRETE});
+const aEnviar=()=>pendentes().filter(c=>c.lembrete!==c.venc);
+const quandoTxt=d=>d===0?"hoje":d===1?"amanhã":`daqui a ${d} dias`;
+function msgLembrete(c){
+  const s=situacao(c),mapaV={nome:c.nome.split(" ")[0],marca:CFGP.MARCA,plano:c.plano||"IPTV",data:fmt(c.venc),quando:quandoTxt(s.d),dias:s.d,pix:MSG_PIX};
+  return String(CFGP.MENSAGEM_LEMBRETE).replace(/\{(\w+)\}/g,(m,k)=>k in mapaV?mapaV[k]:m);
+}
+function linkZap(zap,texto){let n=dig(zap);if(!n)return null;if(n.length<=11)n="55"+n;return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`}
+function listaLemb(){
+  const L=pendentes().sort((a,b)=>situacao(a).d-situacao(b).d);
+  $("lbList").innerHTML=L.length?L.map(c=>{const s=situacao(c),ok=c.lembrete===c.venc;
+    return `<div class="svrow"><div><b>${esc(c.nome)}</b> <span style="color:var(--mut);font-size:12px">· ${esc(c.plano||"—")}</span><br>
+      <span class="badge b-${s.k}">${s.txt}</span> <span style="font-size:12px;color:var(--mut)">${fmt(c.venc)}</span>${ok?` <span class="badge b-ok">Lembrete enviado</span>`:""}</div>
+      <div class="acts"><button class="btn ok sm" type="button" data-la="send" data-id="${c.id}">${ok?"Reenviar":"Enviar"}</button>${ok?"":`<button class="btn sm" type="button" data-la="mark" data-id="${c.id}">Já enviei</button>`}</div></div>`}).join("")
+    :`<div class="gp" style="margin:12px 0">Nenhum cliente vence nos próximos ${DIAS_LEMBRETE} dias. 🎉</div>`;
+}
+function abreLemb(){listaLemb();$("dLemb").showModal()}
+$("bLemb").onclick=abreLemb;
+$("lbFechar").onclick=()=>$("dLemb").close();
+$("alertaLemb").addEventListener("click",e=>{if(e.target.id==="alVer")abreLemb()});
+$("lbList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-la]");if(!b)return;
+  const c=dados.find(x=>x.id===b.dataset.id);if(!c)return;
+  if(b.dataset.la==="send"){
+    const l=linkZap(c.zap,msgLembrete(c));
+    if(!l){aviso("Esse cliente não tem WhatsApp cadastrado.",true);return}
+    window.open(l,"_blank","noopener");
+  }
+  c.lembrete=c.venc;salvar();listaLemb();render();
+});
+$("lbResumo").onclick=()=>{
+  const L=pendentes().sort((a,b)=>situacao(a).d-situacao(b).d);
+  if(!L.length){aviso("Nenhum vencimento nos próximos 7 dias.",true);return}
+  const t=`🔔 Renovações dos próximos ${DIAS_LEMBRETE} dias (${CFGP.MARCA})\n`+L.map(c=>`• ${c.nome} – ${c.plano||"IPTV"} – vence ${fmt(c.venc)} (${quandoTxt(situacao(c).d)})`).join("\n");
+  const l=linkZap(CFGP.WHATSAPP,t);
+  if(!l){aviso("Informe o seu WHATSAPP no arquivo config.js para receber o resumo.",true);return}
+  window.open(l,"_blank","noopener");
+};
+let avisouLemb=false; // abre a lista de lembretes uma vez por sessão
 
 /* ===== Área Restrita: administrador e login ===== */
 const CK="clauberplay_admin_v1",SK="clauberplay_sessao",ITER=200000;
@@ -502,7 +635,7 @@ const gErro=t=>{$("gErr").textContent=t};
 function mostra(){
   const ok=!!cred&&sess;
   $("app").hidden=!ok;$("gate").hidden=ok;
-  if(ok){render();return}
+  if(ok){render();if(!avisouLemb){avisouLemb=true;if(aEnviar().length)abreLemb()}return}
   /* no site público, só quem abre painel.html#criar pode criar o administrador (no seu PC, direto) */
   const bloqueado=!cred&&!(location.protocol==="file:"||location.hash==="#criar");
   $("gForm").classList.toggle("off",bloqueado);

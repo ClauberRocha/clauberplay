@@ -17,6 +17,11 @@ window.CONFIG = {
   TEXTO_TESTE: "Pedir teste grátis",
   MENSAGEM_COBRANCA: "Posso te passar os dados do Pix para renovar?", // usada no painel (botão Cobrar)
 
+  /* Mensagem amistosa de lembrete (7 dias antes do vencimento), enviada pelo painel > Lembretes.
+     Pode usar: {nome} {marca} {plano} {data} {quando} {pix}
+     ({quando} vira "hoje", "amanhã" ou "daqui a N dias"). */
+  MENSAGEM_LEMBRETE: "Olá, {nome}! 😊 Tudo bem? Passando para avisar que o seu acesso ao {marca} (plano {plano}) vence {quando}, em {data}. Para continuar assistindo sem interrupção, é só renovar. {pix} Qualquer dúvida, estou por aqui! 🙌",
+
   /* --- Onde salvar os cadastros feitos no site ---
      NETLIFY: deixe FORM_ENDPOINT vazio ("") - os cadastros vão para Netlify > Forms.
      GITHUB PAGES (ou outro): o GitHub não guarda formulários. Crie um formulário grátis
