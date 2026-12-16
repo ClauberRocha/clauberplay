@@ -57,3 +57,18 @@ conseguem criar um administrador.
   Sem o codigo, so e possivel apagar o acesso E todos os clientes do navegador e
   recomecar (por isso o backup em CSV).
 - O plano gratuito do Netlify aceita cerca de 100 cadastros de formulario por mes.
+
+
+6) PUBLICAR NO GITHUB PAGES (alternativa ao Netlify)
+  a) No GitHub, abra seu repositorio publico > Add file > Upload files e envie TODOS
+     os arquivos da pasta (index.html, painel.html, config.js, tv-streaming.jpg...).
+  b) Settings > Pages > Branch: main, pasta / (root) > Save.
+  c) O endereco fica assim:  https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/
+     Primeiro acesso ao painel:  .../NOME-DO-REPOSITORIO/painel.html#criar
+  d) ATENCAO: o GitHub Pages NAO guarda formularios. Para salvar os cadastros do site,
+     crie um formulario gratis em um servico como Formspree (formspree.io), copie o
+     endereco dele e cole em FORM_ENDPOINT no config.js. Sem isso o cliente ainda e
+     levado ao WhatsApp, mas o cadastro nao fica salvo.
+  e) Os dados do painel ficam presos ao endereco (usuario.github.io). Outros sites seus
+     no mesmo usuario.github.io compartilham esse armazenamento: use um dominio proprio
+     ou o Netlify se hospedar outros sites no mesmo endereco.

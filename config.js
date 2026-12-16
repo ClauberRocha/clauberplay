@@ -17,6 +17,16 @@ window.CONFIG = {
   TEXTO_TESTE: "Pedir teste grátis",
   MENSAGEM_COBRANCA: "Posso te passar os dados do Pix para renovar?", // usada no painel (botão Cobrar)
 
+  /* --- Onde salvar os cadastros feitos no site ---
+     NETLIFY: deixe FORM_ENDPOINT vazio ("") - os cadastros vão para Netlify > Forms.
+     GITHUB PAGES (ou outro): o GitHub não guarda formulários. Crie um formulário grátis
+     em um serviço como Formspree (formspree.io) e cole aqui o endereço dele.
+     Ex.: FORM_ENDPOINT: "https://formspree.io/f/abcdwxyz"
+     Se o serviço exigir uma chave (ex.: Web3Forms), coloque em FORM_EXTRA:
+     FORM_EXTRA: { access_key: "SUA-CHAVE" }  */
+  FORM_ENDPOINT: "",
+  FORM_EXTRA: {},
+
   /* --- Texto "Atualizado em ..." (deixe vazio "" para usar a data de hoje) --- */
   ATUALIZADO: "15 de dezembro de 2026",
 

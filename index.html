@@ -390,8 +390,11 @@ form.addEventListener("submit",e=>{
   if(bad.length){bad[0][0].classList.add("bad");bad[0][0].focus();err.textContent=bad[0][1];return}
   // 1) salva o cadastro (Netlify Forms) — não bloqueia o WhatsApp se falhar
   try{
-    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},keepalive:true,
-      body:new URLSearchParams(new FormData(form)).toString()}).catch(()=>{});
+    // Netlify: grava em "/" (Netlify Forms). GitHub Pages e outros: use FORM_ENDPOINT no config.js (ex.: Formspree)
+    const dados=new URLSearchParams(new FormData(form));
+    Object.entries(CFG.FORM_EXTRA||{}).forEach(([k,v])=>dados.append(k,v));
+    fetch(CFG.FORM_ENDPOINT||"/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},keepalive:true,
+      body:dados.toString()}).catch(()=>{});
   }catch(_){}
   // 2) abre o WhatsApp com os dados do cliente
   const pl=$("fPlano").value;
