@@ -603,7 +603,9 @@ $("fImp").addEventListener("change",async e=>{
     let serv="";const sn=g("serv");
     if(sn){let sv=servs.find(s=>norm(s.nome)===norm(sn));if(!sv){sv={id:uid(),nome:sn.slice(0,40),url:"",obs:""};servs.push(sv);salvaServs()}serv=sv.id}
     const novo={nome:nome||"(sem nome)",zap,email:g("email"),plano:planoNorm(g("plano")),serv,inicio,venc,user:g("user"),obs:g("obs"),criado,pags};
-    const key=dig(zap).slice(-11),ex=key.length>=10?dados.find(c=>dig(c.zap).slice(-11)===key):null;
+    /* já cadastrado = mesmo WhatsApp (últimos 11 dígitos) OU mesmo e-mail: não duplica */
+    const key=dig(zap).slice(-11),emL=(novo.email||"").trim().toLowerCase();
+    const ex=(key.length>=10?dados.find(c=>dig(c.zap).slice(-11)===key):null)||(emL.includes("@")?dados.find(c=>(c.email||"").trim().toLowerCase()===emL):null);
     if(ex){ // completa só o que estiver vazio
       for(const k of["email","plano","serv","inicio","venc","user","obs"])if(!ex[k]&&novo[k])ex[k]=novo[k];
       if(pags.length&&!(ex.pags||[]).length)ex.pags=pags;

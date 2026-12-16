@@ -360,10 +360,19 @@ fetch("planos.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null
 /* ===== cadastro do cliente antes do WhatsApp ===== */
 const dlg=$("cad"),form=$("cadForm"),err=$("cadErr");
 let pend=null; // botão clicado
+const CADK="cliente_cadastrado_v1";
+function cadastrado(){try{const o=JSON.parse(localStorage.getItem(CADK)||"null");return o&&o.nome&&o.zap&&o.mail?o:null}catch(_){return null}}
 const qual=a=>{if(a.dataset.plano)return a.dataset.plano;const m=a.dataset.wa.match(/plano (\w+)/i);return m&&m[1].toUpperCase()!=="IPTV"?m[1]:(/teste/i.test(a.dataset.wa)?"Teste grátis":"Plano a definir")};
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-wa]");if(!a)return;
   e.preventDefault();pend=a;
+  /* quem já se cadastrou neste aparelho não preenche de novo nem vira cliente repetido: vai direto ao WhatsApp */
+  const ja=cadastrado();
+  if(ja){
+    const msg=a.dataset.wa+`\nNome: ${ja.nome}\nWhatsApp: ${ja.zap}\nE-mail: ${ja.mail}`;
+    const w=window.open(link(msg),"_blank","noopener");if(!w)location.href=link(msg);
+    return;
+  }
   const pl=qual(a);
   $("cadPl").textContent=pl==="Teste grátis"?"TESTE GRÁTIS":pl==="Plano a definir"?"ASSINATURA":`PLANO ${pl.toUpperCase()}`;
   $("fPlano").value=pl;$("fOrigem").value=a.textContent.trim();
@@ -396,6 +405,7 @@ form.addEventListener("submit",e=>{
     fetch(CFG.FORM_ENDPOINT||"/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},keepalive:true,
       body:dados.toString()}).catch(()=>{});
   }catch(_){}
+  try{localStorage.setItem(CADK,JSON.stringify({nome,zap:$("fZap").value,mail}))}catch(_){} // lembra: não cadastra de novo
   // 2) abre o WhatsApp com os dados do cliente
   const pl=$("fPlano").value;
   const msg=pend.dataset.wa+`\nNome: ${nome}\nWhatsApp: ${$("fZap").value}\nE-mail: ${mail}`;

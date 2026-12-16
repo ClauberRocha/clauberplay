@@ -100,3 +100,12 @@ conseguem criar um administrador.
 - O token fica guardado so neste navegador. Nunca envie o painel.html preenchido nem o token
   a ninguem. Se desconfiar de vazamento, apague o token no GitHub e gere outro.
 - Cada comprador usa o PROPRIO repositorio e o PROPRIO token.
+
+
+9) CLIENTE NAO REPETE
+- No site: quem ja se cadastrou naquele aparelho nao preenche o formulario de novo; os botoes
+  abrem direto o WhatsApp com os dados dele, e nenhum cadastro duplicado e enviado.
+- No painel: ao importar o CSV dos cadastros, o cliente e considerado o mesmo se tiver o mesmo
+  WhatsApp OU o mesmo e-mail. Nesse caso nada e duplicado; o painel so completa o que estiver vazio.
+- Limite: se a pessoa trocar de aparelho/navegador, o site nao sabe que ela ja se cadastrou e o
+  cadastro chega de novo no CSV, mas o painel o reconhece na importacao e nao cria outro cliente.
